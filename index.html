@@ -63,14 +63,13 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 .board{position:relative;isolation:isolate}
 .hintGuides{position:absolute;inset:4px;display:grid;gap:clamp(2px,.65vw,4px);pointer-events:none;z-index:2;grid-auto-rows:minmax(0,1fr)}
 .hintGuide{pointer-events:none;min-width:0;min-height:0;border-radius:7px}
-.hintGuide.rowGuide{border:2px solid #e6a324;box-shadow:inset 0 0 0 1px #fff8edb0}
-.hintGuide.colGuide{border:2px solid #268acb;box-shadow:inset 0 0 0 1px #fff8edb0}
+.hintGuide.rowGuide,.hintGuide.colGuide{border:2px solid #cf202b;box-shadow:inset 0 0 0 1px #fff8edb0}
 .board .cell.hintCross,.board .cell.hintCat{z-index:3}
 .board .cell.hintRegion:not(.hintCross):not(.hintCat):not(.hintSource){box-shadow:inset 0 0 0 1px #fff9}
 .hintGuideKey{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-size:10px;line-height:1.2;color:#795d49;flex:none}
 .hintGuideKey span{display:inline-flex;align-items:center;gap:4px}
 .hintGuideKey i{width:11px;height:11px;border:2px solid;border-radius:2px;display:inline-block;flex:none}
-.hintGuideKey .rowKey i{border-color:#e6a324}.hintGuideKey .colKey i{border-color:#268acb}
+.hintGuideKey .rowKey i,.hintGuideKey .colKey i{border-color:#cf202b;border-width:1px}
 .hintGuideKey .crossKey i{border-color:#cf202b}.hintGuideKey .catKey i{border-color:#16743c}
 @media(max-height:580px){.hintGuideKey{font-size:9px;gap:2px 6px}}
 
@@ -325,8 +324,7 @@ function drawHintGuides(board,n,info){
 }
 function updateGuideKey(info,tip){const key=$('hintGuideKey');key.hidden=!info;if(!info){key.innerHTML='';return}
  const entries=[];
- if(info.rows.size)entries.push(['rowKey',tr('Row','แถว')]);
- if(info.cols.size)entries.push(['colKey',tr('Column','คอลัมน์')]);
+ if(info.rows.size||info.cols.size)entries.push(['rowKey',info.rows.size&&info.cols.size?tr('Related rows / columns','แถว / คอลัมน์ที่เกี่ยวข้อง'):info.rows.size?tr('Related row','แถวที่เกี่ยวข้อง'):tr('Related column','คอลัมน์ที่เกี่ยวข้อง')]);
  if(tip.target>=0)entries.push(tip.kind==='cat'?['catKey',tr('Place cat','วางแมว')]:['crossKey',tr('Cross out','กากบาท')]);
  key.innerHTML=entries.map(([c,label])=>'<span class="'+c+'"><i></i>'+label+'</span>').join('');key.hidden=!entries.length
 }
