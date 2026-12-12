@@ -14,5 +14,10 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 ## Puzzle engine
 500 original boards from 5×5 to 12×12. The first 48 boards are preserved for existing saves. From level 49 onward, smaller, medium and larger boards appear in a fixed shuffled sequence rather than increasing monotonically. Every board was verified by exhaustive bounded backtracking to have exactly one solution and connected color regions; new boards are distinct even under rotations, reflections and color relabeling. Board size is a rough difficulty proxy, not a calibrated human difficulty rating. A deduction-only solution path is not guaranteed for every board.
 
+## Mathematical foundations
+- [English technical notes](https://pokpongg.github.io/find_mafew/math-en.html) · [ภาษาไทย](https://pokpongg.github.io/find_mafew/math-th.html)
+- Binary feasibility, permutation matrices, conflict graphs, exact cover, Hall-type locked sets, propagation, bounded search, cross diagnosis, and scoring.
+- Independent audit: all 500 boards have exactly one solution matching the stored answer, all regions are orthogonally connected, and all boards are distinct under square symmetry and color relabeling. Reproduce using `node verify-puzzles.cjs` (no dependencies).
+
 ## Assets
 The game uses an original inline SVG orange-cat mascot and synthesized audio; no third-party game assets are included.
