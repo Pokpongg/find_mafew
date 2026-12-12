@@ -6,7 +6,7 @@ const s = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const prefix=s.match(/const colorNames=\[[^\n]*\];/)[0]+'\n'+s.match(/const thaiColors=\[[^\n]*\];/)[0]+'\n'+s.slice(s.indexOf('function localGroup('),s.indexOf('function hintGuideInfo('));
 const engine=s.slice(s.indexOf('function logicHint('),s.indexOf('function blocked(',s.indexOf('function logicHint(')));
 const {hint,stars}=new Function(prefix+'\n'+engine+'\nreturn {hint:logicHint,stars:techniqueStars};')();
-const boards=JSON.parse(s.match(/const levels=(\[[^\n]*\]);/)[1]).concat(JSON.parse(s.match(/const extraLevels=(\[[^\n]*\]);/)[1]).map(([n,b,s,d,w])=>({n,b:[...b].map(x=>parseInt(x,16)),s:[...s].map(x=>parseInt(x,16)),d,w})));
+const boards=JSON.parse(s.match(/const levels=(\[[^\n]*\]);/)[1]).concat(JSON.parse(s.match(/const extraLevels=(\[[^\n]*\]);/)[1]).concat(JSON.parse(s.match(/const campaignSeed=(\[[^\n]*\]);/)[1])).map(([n,b,s,d,w])=>({n,b:[...b].map(x=>parseInt(x,16)),s:[...s].map(x=>parseInt(x,16)),d,w})));
 const counts={},tiers={},stalled=[];let solved=0,steps=0,checks=0;
 for(let idx=0;idx<boards.length;idx++){
  const {n,b,s:ans,d,w}=boards[idx],truth=new Set(ans.map((c,r)=>r*n+c)),yes=new Set(),no=new Set();
