@@ -133,10 +133,10 @@ const extraLevels=[[5,"2431123331203112031120011","13042",1,5],[5,"1100011030112
 for(const [n,regions,solution,d,w] of extraLevels)levels.push({n,b:Array.from(regions,c=>parseInt(c,16)),s:Array.from(solution,c=>parseInt(c,16)),d,w});
 // Region identity remains unchanged; only display colors change.
 const palettes={
- normal:['#e9a052','#91c66a','#65a9df','#9b85ca','#edadd0','#e8cc58','#42998a','#d87572','#596f9d','#b65b99','#a6ae56','#b8c1ce'],
- contrast:['#bb601f','#51882c','#1679c8','#7051ac','#ed8db9','#d7b425','#007d75','#bd3e43','#304b80','#a33d82','#7e851e','#9ca9bb']
+ normal:['#e9a052','#91c66a','#65a9df','#9b85ca','#edadd0','#e8cc58','#42998a','#d87572','#596f9d','#b65b99','#986344','#b8c1ce'],
+ contrast:['#bb601f','#51882c','#1679c8','#7051ac','#ed8db9','#d7b425','#007d75','#bd3e43','#304b80','#a33d82','#80502f','#9ca9bb']
 };
-const colorNames=['Orange','Leaf green','Sky blue','Violet','Pink','Yellow','Teal','Coral red','Slate blue','Magenta','Olive','Gray'];
+const colorNames=['Orange','Leaf green','Sky blue','Violet','Pink','Yellow','Teal','Coral red','Slate blue','Magenta','Brown','Gray'];
 const $=id=>document.getElementById(id);
 const CROSS='<svg class="cross" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8L32 32M32 8L8 32" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></svg>';
 const CAT='<svg class="cat" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28 9 5Q9 2 13 4L29 16Q32 15 35 16L51 4Q55 2 55 6L52 29" fill="#b86a31" stroke="#86502e" stroke-width="2" stroke-linejoin="round"/><path d="M14 10 17 24 25 18ZM50 10 47 24 39 18Z" fill="#f5b4a0"/><ellipse cx="32" cy="35" rx="26" ry="23" fill="#e7a052" stroke="#86502e" stroke-width="2"/><path d="M26 15 29 24M32 14V24M38 15 35 24M8 32l8 4M56 32l-8 4" stroke="#a65e30" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="32" rx="5" ry="6" fill="#3c392b"/><ellipse cx="42" cy="32" rx="5" ry="6" fill="#3c392b"/><circle cx="23" cy="30" r="1.6" fill="white"/><circle cx="43" cy="30" r="1.6" fill="white"/><ellipse cx="25" cy="43" rx="11" ry="8" fill="#fff0d6"/><ellipse cx="39" cy="43" rx="11" ry="8" fill="#fff0d6"/><path d="M28 40q4-3 8 0l-4 4Z" fill="#9b594d"/><path d="M32 44q-3 5-7 2m7-2q3 5 7 2" stroke="#86502e" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M15 43 3 41m13 6L4 49m45-6 12-2m-13 6 12 2" stroke="#86502e" stroke-width="1.2" stroke-linecap="round"/></svg>';
@@ -657,7 +657,7 @@ function translate(s){
  if(m=s.match(/^Locked set · (\d+) units$/))return 'กลุ่มตัวเลือกถูกจำกัด · '+m[1]+' กลุ่ม';
  return s;
 }
-const thaiColors=['ส้ม','เขียวใบไม้','ฟ้า','ม่วง','ชมพู','เหลือง','เขียวอมฟ้า','แดงปะการัง','น้ำเงิน','ม่วงแดง','เขียวมะกอก','เทา'];
+const thaiColors=['ส้ม','เขียวใบไม้','ฟ้า','ม่วง','ชมพู','เหลือง','เขียวอมฟ้า','แดงปะการัง','น้ำเงิน','ม่วงแดง','น้ำตาล','เทา'];
 function localGroup(s){return s.replace(/row (\d+)/gi,'แถว $1').replace(/column (\d+)/gi,'คอลัมน์ $1').replace(/region (\d+) \(([^)]+)\)/gi,(_,n,c)=>'พื้นที่สี '+n+' ('+(thaiColors[colorNames.indexOf(c)]||c)+')')}
 function thaiHintBody(s){
  const g=localGroup;
