@@ -55,9 +55,11 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 @media(orientation:landscape) and (max-height:600px){.gameOptions{grid-column:2}}
 @media(max-height:580px) and (orientation:portrait){.gameOptions{gap:10px}.gameOptions .toggle{font-size:10px}}
 
-.cell.hintCross{outline:3px solid #49382e;outline-offset:-3px}
-.cell.hintCat{outline:3px solid #3c6536;outline-offset:-3px}
-.cell.hintSource{box-shadow:inset 0 0 0 2px #fff9}
+/* Hint targets: a strong colored frame with a pale inner keyline remains
+   legible on every region color, including red and green regions. */
+.board .cell.hintCross{outline:3px solid #cf202b;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
+.board .cell.hintCat{outline:3px solid #16743c;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
+.board .cell.hintSource{box-shadow:inset 0 0 0 2px #fff9}
 .hintPanel{width:min(100%,450px);text-align:left;padding:20px;max-height:100%;overflow:auto;touch-action:pan-y}
 .hintPanel h2{font-size:20px;line-height:1.25}
 .hintPanel p{font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
