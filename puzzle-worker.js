@@ -367,4 +367,22 @@ function techniqueStars(title){
  return 0;
 }
 
-self.onmessage=e=>{const {pool,existing,tier,seed}=e.data;const rng=seededRandom(seed),seen=new Set(existing);let p=pool.map(decodeBoard);if(tier){const selected=p.filter(x=>x.d===tier);if(selected.length)p=selected}for(let i=0;i<800;i++){let b=mutatePuzzle(p[Math.floor(rng()*p.length)],rng,seen,logicHint,techniqueStars);if(b&&(!tier||b.d===tier)){self.postMessage({board:encodeBoard(b)});return}if(i%10===0)self.postMessage({attempt:i+1})}self.postMessage({error:'No verified board found within search budget.'})};
+self.onmessage=e=>{
+ const {pool,existing,tier,seed,target}=e.data,rng=seededRandom(seed),seen=new Set(existing),p=pool.map(decodeBoard);
+ if(!p.length){self.postMessage({error:'Empty seed pool.'});return}
+ if(!target){let q=tier?p.filter(x=>x.d===tier):p;if(!q.length)q=p;for(let i=0;i<800;i++){let b=mutatePuzzle(q[Math.floor(rng()*q.length)],rng,seen,logicHint,techniqueStars);if(b&&(!tier||b.d===tier)){self.postMessage({board:encodeBoard(b)});return}if(i%10===0)self.postMessage({attempt:i+1})}self.postMessage({error:'No verified board found within search budget.'});return}
+ // First match size and stars; gradually relax the seed filter, retaining the closest verified board.
+ const distance=b=>2*Math.abs(b.d-target.d)+.7*Math.abs(b.n-target.n)+.15*Math.abs(Math.log((b.w||b.n)/(target.w||target.n)));
+ let closest=null,loss=Infinity,start=Date.now();
+ for(let i=0;i<800;i++){
+   const elapsed=Date.now()-start;if(elapsed>12000)break;
+   const phase=i<60&&elapsed<4000?0:i<140&&elapsed<8000?1:2;
+   let q=p.filter(b=>phase===0?b.n===target.n&&Math.abs(b.d-target.d)<=1:phase===1?Math.abs(b.n-target.n)<=1&&Math.abs(b.d-target.d)<=2:true);
+   if(!q.length)q=p;
+   const b=mutatePuzzle(q[Math.floor(rng()*q.length)],rng,seen,logicHint,techniqueStars);
+   if(b){const z=distance(b);if(z<loss){closest=b;loss=z}if(b.n===target.n&&b.d===target.d){self.postMessage({board:encodeBoard(b),relaxed:false});return}}
+   if(i%10===0)self.postMessage({attempt:i+1});
+   if(closest&&phase===2&&(i>=180||elapsed>=9000))break;
+ }
+ if(closest)self.postMessage({board:encodeBoard(closest),relaxed:true});else self.postMessage({error:'No verified board found within search budget.'});
+};
