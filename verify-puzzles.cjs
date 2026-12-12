@@ -3,8 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
-const base = JSON.parse(source.match(/const levels=(\[[^\n]+\]);/)[1]);
-const extra = JSON.parse(source.match(/const extraLevels=(\[[^\n]+\]);/)[1]);
+const base = JSON.parse(source.match(/const levels=(\[[^\n]*\]);/)[1]);
+const extra = JSON.parse(source.match(/const extraLevels=(\[[^\n]*\]);/)[1]);
 const boards = base.concat(extra.map(([n,b,s]) => ({
   n, b: Array.from(b,c=>parseInt(c,16)), s: Array.from(s,c=>parseInt(c,16))
 })));
