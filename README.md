@@ -8,14 +8,14 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - One cat per row, column and colored region. Cats cannot touch, even diagonally.
 - Tap/click once to toggle an X, drag across cells to paint or erase marks, and double-tap/double-click a cell to place a cat. A drag is one undoable action. Desktop right-click also toggles marks; keyboard Space marks and Enter places a cat. Automatic blocked squares are optional.
 - Original felt-key background theme starts after the first interaction; music and sound effects have separate toggles. Auto-mark is optional and defaults off. All players have three fish.
-- Three fish per attempt, undo, hints, sounds, scoring, restart and selection of 600 new campaign levels or 500 legacy levels. Progress is saved locally in the browser. Thai/English switching, independent high-contrast and color-vision aids, and a temporary hypothesis sandbox are available.
+- Three fish per attempt, undo, hints, sounds, scoring, restart and selection of 600 campaign levels. Progress is saved locally in the browser. Thai/English switching, independent high-contrast and color-vision aids, and a temporary hypothesis sandbox are available.
 - Logical hints explain deductions without reading the stored answer, highlighting all eliminations supported by one reason and only the relevant rows, columns or color regions.
 
 ## Campaign 3 — six difficulty campaigns
 - 600 new verified boards: exactly 100 in each of Relaxing (1★), Easy (2★), Normal (3★), Hard (4★), Expert (5★), Nightmare (6★). None is equivalent to a legacy board under rotations, reflections or region relabeling.
 - Choose difficulty before play or switch using the board's level button; real board state and best score are preserved per board. Completed boards can be replayed. New Campaign resets the new campaign and shuffles order; reset difficulty affects only that group.
 - Surprise Me selects a random unfinished new campaign board and hides its difficulty. Endless uses a Web Worker, mutates connected region layouts, independently checks exactly one solution and rates it using the real hint engine. It rejects known layouts; generation is bounded and can be retried.
-- Campaign 3 data are stored in `campaign-v3.json` and embedded in `index.html`. Save key `mafew-v3` migrates the old save; legacy 500 boards remain selectable. New campaign layouts are fixed, while Endless boards are browser-local.
+- Campaign 3 data are stored in `campaign-v3.json` and embedded in `index.html`. Save key `mafew-v3` migrates the old save; legacy 500 boards are retained as hidden generator seeds and for old-save compatibility. New campaign layouts are fixed, while Endless boards are browser-local.
 - Ratings remain the maximum technique on a deterministic hint path, not proven minimum difficulty or calibrated human difficulty. Higher tiers have larger boards more often.
 
 ## Campaign 2 — legacy progressive logic
