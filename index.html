@@ -149,8 +149,35 @@ for(const raw of campaignSeed){let b=decodeBoard(raw),i=legacyCount+(b.d-1)*100+
 for(const [k,raw] of Object.entries(generated)){let i=Number(k);if(Number.isInteger(i)&&i>=legacyCount&&i<100000&&Array.isArray(raw))levels[i]=decodeBoard(raw)}
 const tierOf=i=>i>=legacyCount&&i<endlessStart?1+Math.floor((i-legacyCount)/100):0;
 const slotOf=i=>i>=legacyCount&&i<endlessStart?(i-legacyCount)%100+1:i>=endlessStart?i-endlessStart+1:i+1;
-let tierOrder=saved.tierOrder&&typeof saved.tierOrder==='object'?saved.tierOrder:{};
-function tierIndices(d){let base=d?legacyCount+(d-1)*100:0,len=d?100:legacyCount;let order=tierOrder[d];return Array.isArray(order)&&order.length===len&&new Set(order).size===len&&order.every(x=>Number.isInteger(x)&&x>=0&&x<len)?order.map(x=>base+x):Array.from({length:len},(_,i)=>base+i)}
+// Display ordering only: stable board IDs continue to own saves, bests and solutions.
+function buildLearningOrder(d){
+ const base=legacyCount+(d-1)*100,ids=Array.from({length:100},(_,i)=>i);
+ let state=(0x6d614665+d*9973)>>>0;
+ const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+ const work=i=>Number(levels[base+i].w)||0;
+ const groups=new Map();for(const i of ids){const n=levels[base+i].n;if(!groups.has(n))groups.set(n,[]);groups.get(n).push(i)}
+ const sizes=[...groups.keys()].sort((a,b)=>a-b),stages=sizes.map((n,k)=>{
+   const sorted=groups.get(n).sort((a,b)=>work(a)-work(b)||a-b),last=k===sizes.length-1,main=[],reserve=[];
+   // Hold back roughly a third of each smaller size, including occasional easy boards.
+   for(let j=0;j<sorted.length;j++)((!last&&j>0&&(j%3===1||sorted.length===2))?reserve:main).push(sorted[j]);
+   // Workload increases in small bands; shuffle within bands, preserving the easiest opener.
+   for(let lo=1;lo<main.length;lo+=6){const hi=Math.min(main.length,lo+6);for(let j=hi-1;j>lo;j--){const q=lo+Math.floor(rand()*(j-lo+1));[main[j],main[q]]=[main[q],main[j]]}}
+   return {main,reserve}
+ });
+ const out=[],pool=[];
+ for(let k=0;k<stages.length;k++){
+   const {main,reserve}=stages[k],last=k===stages.length-1;
+   const future=stages.slice(k+1).reduce((z,g)=>z+g.main.length,0);
+   let count=last?pool.length:Math.min(pool.length,Math.max(main.length>=3?1:0,Math.round(pool.length*main.length/(main.length+future))));
+   // Spread smaller-board returns across the new size instead of exhausting them together.
+   const picked=[];while(count--){const j=Math.floor(rand()*pool.length);picked.push(pool.splice(j,1)[0])}
+   for(let j=0;j<main.length;j++){out.push(main[j]);const take=Math.floor((j+1)*picked.length/main.length)-Math.floor(j*picked.length/main.length);const used=Math.floor(j*picked.length/main.length);out.push(...picked.slice(used,used+take))}
+   pool.push(...reserve);
+ }
+ return out;
+}
+const tierOrder=Object.fromEntries([1,2,3,4,5,6].map(d=>[d,buildLearningOrder(d)]));
+function tierIndices(d){const base=d?legacyCount+(d-1)*100:0;return d?tierOrder[d].map(i=>base+i):Array.from({length:legacyCount},(_,i)=>i)}
 function labelSlot(i){return tierOf(i)?tierIndices(tierOf(i)).indexOf(i)+1:slotOf(i)}
 function visibleMode(){return playMode==='surprise'?tr('Surprise','สุ่มลับ'):playMode==='endless'?tr('Endless','ไม่สิ้นสุด'):modeLabel(tierOf(index))}
 function modeLabel(d){return tr(...modeNames[d])}
