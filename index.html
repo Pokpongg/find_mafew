@@ -336,11 +336,93 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
    const targets=candidates.filter(i=>!g.cells.includes(i)&&g.list.every(j=>peers[i].has(j)));
    if(targets.length){const explanation=commonPeerExplanation(g,targets),tip=batch(targets,'Common-peer elimination',explanation.en,explanation.th,g.list,[unit(g)]);tip.pages=explanation.pages;return tip}
  }
+
+ // Advanced combinatorial reasoning; no access to stored answers.
  const types=[opts.filter(g=>g.name.startsWith('row ')),opts.filter(g=>g.name.startsWith('column ')),opts.filter(g=>g.name.startsWith('region '))],keys=[row,col,i=>b[i]];
- for(let a=0;a<3;a++)for(let d=0;d<3;d++){if(a===d)continue;let gs=types[a];
-   function combo(chosen,start,k){if(chosen.length===k){const cells=new Set(chosen.flatMap(g=>g.list)),dest=new Set([...cells].map(keys[d]));if(dest.size!==k)return null;const targets=candidates.filter(i=>dest.has(keys[d](i))&&!chosen.some(g=>g.cells.includes(i)));if(!targets.length)return null;const destUnits=[...dest].map(k=>d*n+k),labels=destUnits.map(u=>groups[u].name).join(', ');return batch(targets,'Locked set · '+k+' units',chosen.map(g=>g.name).join(', ')+' each need one cat. All their candidates fit inside exactly '+k+' groups: '+labels+'. Those groups are reserved for these cats, so cross out '+countText(targets)+' outside the source groups.'+note,
-     chosen.map(unitTh).join(', ')+' ต้องมีแมวกลุ่มละหนึ่งตัว ตัวเลือกทั้งหมดอยู่ใน '+k+' กลุ่มพอดี ได้แก่ '+destUnits.map(u=>unitTh(groups[u])).join(', ')+' กลุ่มเหล่านี้จึงถูกจองไว้ กากบาท'+countTh(targets)+' ที่อยู่นอกกลุ่มต้นทางได้เลย'+noteTh,[...cells],[...chosen.map(unit),...destUnits]);}for(let j=start;j<gs.length;j++){const v=combo([...chosen,gs[j]],j+1,k);if(v)return v}return null}
-   for(let k=2;k<=3;k++){const v=combo([],0,k);if(v)return v}
+ const uniq=a=>[...new Set(a)],labels=(gs,th=false)=>gs.map(g=>th?unitTh(g):g.name).join(th?' และ ':', ');
+ const page=(en,th,context=[],units=[],targets=[],conclusion=false)=>({en,th,context,units,targets,conclusion});
+ function stepped(kind,targets,title,pages){
+   const last=pages.at(-1);if(note){last.en+=note;last.th+=noteTh}
+   const tip=result(kind,targets[0],title,pages.map(p=>p.en).join('\n'),uniq(pages.flatMap(p=>p.context)),uniq(pages.flatMap(p=>p.units)),targets,pages.map(p=>p.th).join('\n'));
+   tip.pages=pages;return tip;
+ }
+ // Hall-tight subsets in all three pairwise matching projections.
+ for(let k=2;k<n;k++)for(let a=0;a<3;a++)for(let d=0;d<3;d++){
+   if(a===d)continue;const gs=types[a];if(gs.length<=k)continue;
+   const masks=gs.map(g=>g.list.reduce((m,i)=>m|(1<<keys[d](i)),0));
+   const pop=m=>{let c=0;while(m){m&=m-1;c++}return c};
+   function combo(chosen,start,mask){
+     if(chosen.length===k){
+       if(pop(mask)!==k)return null;
+       const source=chosen.map(j=>gs[j]),cells=uniq(source.flatMap(g=>g.list)),sourceIds=new Set(source.flatMap(g=>g.cells));
+       const dest=groups.slice(d*n,(d+1)*n).filter((_,j)=>mask&(1<<j)),units=[...source.map(unit),...dest.map(unit)];
+       const targets=candidates.filter(i=>(mask&(1<<keys[d](i)))&&!sourceIds.has(i));
+       if(!targets.length)return null;
+       return stepped('cross',targets,'Locked set · '+k+' units',[
+         page(labels(source)+' require '+k+' cats, one in each group.',labels(source,true)+' ต้องมีแมวกลุ่มละหนึ่งตัว รวม '+k+' ตัว',cells,source.map(unit)),
+         page('All candidates fit in exactly '+k+' destination groups: '+labels(dest)+'. These groups are fully reserved.','ตัวเลือกอยู่ในกลุ่มปลายทาง '+k+' กลุ่มพอดี ได้แก่ '+labels(dest,true)+' จึงถูกจองครบ',cells,units),
+         page('Cross out '+coordinateList(targets)+': those reserved groups cannot hold another cat.','กากบาท '+coordinateList(targets)+' ได้ เพราะกลุ่มปลายทางรับแมวเพิ่มไม่ได้',cells,units,targets,true)
+       ]);
+     }
+     for(let j=start;j<=gs.length-(k-chosen.length);j++){const next=mask|masks[j];if(pop(next)>k)continue;const h=combo([...chosen,j],j+1,next);if(h)return h}
+     return null;
+   }
+   const h=combo([],0,0);if(h)return h;
+ }
+ // Enumerate compatible placements in 2–4 disjoint units. Only complete,
+ // nonempty enumerations justify deductions. Bounded local capacity analysis.
+ let tupleWork=0;const tupleBudget=18000;
+ for(let k=2;k<=4;k++)for(const family of types){
+   const gs=[...family].filter(g=>g.list.length>=2).sort((a,b)=>a.list.length-b.list.length).slice(0,9);
+   function enumerateSets(chosen,start){
+     if(tupleWork>=tupleBudget)return null;
+     if(chosen.length<k){for(let j=start;j<=gs.length-(k-chosen.length);j++){const h=enumerateSets([...chosen,gs[j]],j+1);if(h)return h;if(tupleWork>=tupleBudget)break}return null}
+     const tuples=[];let complete=true,visits=0;
+     function walk(p){
+       if(++tupleWork>tupleBudget||++visits>1800){complete=false;return}
+       if(p.length===k){tuples.push(p);return}
+       for(const i of chosen[p.length].list){if(p.every(j=>!peers[i].has(j)))walk([...p,i]);if(!complete)return}
+     }
+     walk([]);if(!complete||!tuples.length)return null;
+     const source=uniq(chosen.flatMap(g=>g.list)),units=chosen.map(unit),support=new Set(tuples.flat());
+     const forced=source.filter(i=>tuples.every(t=>t.includes(i))),unsupported=source.filter(i=>!support.has(i));
+     const outside=candidates.filter(i=>!source.includes(i)&&tuples.every(t=>t.some(j=>peers[i].has(j))));
+     const targets=forced.length?[forced[0]]:uniq([...unsupported,...outside]);if(!targets.length)return null;
+     const kind=forced.length?'cat':'cross',title=k===2?'Compatible pair analysis':'Compatible group analysis';
+     const tupleText=tuples.length<=6?tuples.map(t=>'('+t.map(at).join(' + ')+')').join(' · '):'';
+     const pages=[
+       page(labels(chosen)+' need '+k+' different cats. Reject every pair of positions that conflicts.',labels(chosen,true)+' ต้องมีแมว '+k+' ตัวที่แตกต่างกัน ตัดชุดที่มีคู่ตำแหน่งขัดกัน',source,units),
+       page(tuples.length+' compatible '+(k===2?'pairs':'configurations')+' remain. '+(tupleText||'White frames show the supported candidates.'),'เหลือ '+tuples.length+' '+(k===2?'คู่':'ชุด')+' ที่อยู่ร่วมกันได้ '+(tupleText||'กรอบขาวแสดงตัวเลือกที่ยังอยู่ได้'),[...support],units)
+     ];
+     if(kind==='cat')pages.push(page(at(targets[0])+' occurs in every compatible configuration. Place a cat there.',at(targets[0])+' อยู่ในทุกชุดที่เป็นไปได้ จึงวางแมวได้',[...support],units,targets,true));
+     else{
+       if(unsupported.length)pages.push(page(coordinateList(unsupported)+' never occurs in any compatible configuration. Cross out these squares.',coordinateList(unsupported)+' ไม่อยู่ในชุดที่เป็นไปได้เลย จึงกากบาทได้',[...support],units,unsupported,true));
+       if(outside.length)pages.push(page(coordinateList(outside)+' conflicts with at least one cat in every configuration. Cross out these squares.',coordinateList(outside)+' ขัดกับแมวอย่างน้อยหนึ่งตัวในทุกชุด จึงกากบาทได้',[...support],units,outside,true));
+       if(unsupported.length&&outside.length)pages.push(page('Cross out all '+targets.length+' proved exclusions.','กากบาททั้ง '+targets.length+' ช่องที่พิสูจน์แล้วได้เลย',[...support],units,targets,true));
+     }
+     return stepped(kind,targets,title,pages);
+   }
+   const h=enumerateSets([],0);if(h)return h;
+ }
+ // Common consequence / forcing net: case split on every candidate of a unit.
+ // Propagation is deterministic; contradictory branches are discarded.
+ let netWork=0;
+ for(const g of [...opts].filter(g=>g.list.length>=2&&g.list.length<=5).sort((a,b)=>a.list.length-b.list.length)){
+   if(netWork+g.list.length>100)break;netWork+=g.list.length;
+   const branches=g.list.map(i=>({i,p:propagate(new Set([...known,i]),excluded)})),good=branches.filter(x=>!x.p.bad);
+   if(!good.length)continue;
+   const forced=candidates.filter(i=>good.every(x=>x.p.y.has(i))),empty=candidates.filter(i=>good.every(x=>x.p.x.has(i)));
+   const targets=forced.length?[forced[0]]:empty;if(!targets.length)continue;
+   const kind=forced.length?'cat':'cross';
+   const pages=[page(g.name+' needs one cat. Consider every possible position: '+coordinateList(g.list)+'.',unitTh(g)+' ต้องมีแมวหนึ่งตัว ลองทุกตำแหน่งที่เป็นไปได้: '+coordinateList(g.list),g.list,[unit(g)])];
+   for(const {i,p} of branches){
+     pages.push(page('Assume '+at(i)+' contains a cat.','สมมติว่า '+at(i)+' มีแมว',[i],[unit(g)]));
+     for(const step of p.steps)pages.push(page(at(step.cell)+' is forced: only one candidate remains in '+groups[step.unit].name+'.',at(step.cell)+' ถูกบังคับ เพราะเหลือช่องเดียวใน'+unitTh(groups[step.unit]),[i,step.cell],[step.unit]));
+     if(p.bad)pages.push(page(p.bad+' This branch is impossible.',(Number.isInteger(p.failedUnit)?unitTh(groups[p.failedUnit])+' ไม่เหลือช่องวางแมว':thaiHintBody(p.bad))+' สมมติฐานนี้ขัดแย้ง',p.conflictCells||[],Number.isInteger(p.failedUnit)?[p.failedUnit]:[]));
+     else pages.push(page('This branch implies '+coordinateList(targets)+(kind==='cat'?' contains a cat.':' must be empty.'),'สมมติฐานนี้บังคับว่า '+coordinateList(targets)+(kind==='cat'?' ต้องมีแมว':' ต้องว่าง'),[i,...targets],[unit(g)]));
+   }
+   pages.push(page('Every non-contradictory branch implies the same result. '+(kind==='cat'?'Place a cat at ':'Cross out ')+coordinateList(targets)+'.','ทุกกรณีที่ยังไม่ขัดแย้งให้ผลตรงกัน '+(kind==='cat'?'วางแมวที่ ':'กากบาท ')+coordinateList(targets),g.list,[unit(g)],targets,true));
+   return stepped(kind,targets,'Common consequence',pages);
  }
  // Proof by contradiction with a readable chain of forced placements.
  function proof(i,assumeCat,p){return result(assumeCat?'cross':'cat',i,'Proof by contradiction','Assume '+at(i)+(assumeCat?' contains a cat.':' is empty.')+'\n'+[...p.trace,p.bad].join('\n')+'\nThis is impossible, so '+at(i)+(assumeCat?' must be empty.':' must contain a cat.')+note,[])}
@@ -358,6 +440,9 @@ const DICT={"Board changed":"กระดานเปลี่ยนแล้ว
 function translate(s){
  if(lang!=='th')return s;
  if(DICT[s])return DICT[s];let m;
+ if(s==='Compatible pair analysis')return 'วิเคราะห์คู่ตำแหน่งที่อยู่ร่วมกันได้';
+ if(s==='Compatible group analysis')return 'วิเคราะห์ชุดตำแหน่งที่อยู่ร่วมกันได้';
+ if(s==='Common consequence')return 'ผลร่วมจากทุกสมมติฐาน';
  if(m=s.match(/^Find all (\d+) hidden orange cats!$/))return 'ตามหาแมวส้มทั้ง '+m[1]+' ตัว!';
  if(m=s.match(/^(\d+) \/ (\d+) cats found!$/))return 'เจอแมวแล้ว '+m[1]+' / '+m[2]+' ตัว!';
  if(m=s.match(/^Level (\d+) complete · (\d+) points$/))return 'ผ่านด่าน '+m[1]+' · '+m[2]+' คะแนน';

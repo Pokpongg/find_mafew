@@ -19,5 +19,9 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - Binary feasibility, permutation matrices, conflict graphs, exact cover, Hall-type locked sets, propagation, bounded search, cross diagnosis, and scoring.
 - Independent audit: all 500 boards have exactly one solution matching the stored answer, all regions are orthogonally connected, and all boards are distinct under square symmetry and color relabeling. Reproduce using `node verify-puzzles.cjs` (no dependencies).
 
+## Advanced logic engine
+- Hall-tight locked sets of every useful size; compatible pair and 3–4-unit configurations; common consequences across propagated hypotheses before deeper contradiction search.
+- Incomplete enumeration cannot prove a move. Bilingual hint steps highlight the relevant candidates and targets. All 500 boards, their order and the `mafew-v1` save format are unchanged.
+
 ## Assets
 The game uses an original inline SVG orange-cat mascot and synthesized audio; no third-party game assets are included.
