@@ -60,12 +60,12 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 .board .cell.hintCross{outline:3px solid #cf202b;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
 .board .cell.hintCat{outline:3px solid #16743c;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
 .board .cell.hintSource{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #6b514db3}
-.board .cell.hintConflict{outline:2px dashed #cf202b;outline-offset:-2px}
+.board .cell.hintConflict{outline:2px solid #cf202b;outline-offset:-2px;box-shadow:inset 0 0 0 3px #fffaf3}
 .board .cell.hintReview{box-shadow:inset 0 0 0 3px #e78b1e,inset 0 0 0 5px #fffaf3;z-index:3}
-.board .cell.hintConflict.hintReview{outline:2px dashed #cf202b;outline-offset:-5px}
-.hintGuide.conflictGuide{border-style:dashed;border-width:3px}
+.board .cell.hintConflict.hintReview{outline:2px solid #cf202b;outline-offset:-5px}
+.hintGuide.conflictGuide{border-style:solid;border-width:3px}
 .hintGuideKey .reviewKey i{border-color:#e78b1e}
-.hintGuideKey .conflictKey i{border-color:#cf202b;border-style:dashed}
+.hintGuideKey .conflictKey i{border-color:#cf202b;border-style:solid}
 .board{position:relative;isolation:isolate}
 .hintGuides{position:absolute;inset:4px;display:grid;gap:clamp(2px,.65vw,4px);pointer-events:none;z-index:2;grid-auto-rows:minmax(0,1fr)}
 .hintGuide{pointer-events:none;min-width:0;min-height:0;border-radius:7px}
@@ -85,8 +85,8 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 .hintPanel .pill{display:block;margin:12px auto 0}
 
 .statusArea{min-width:0;min-height:0;width:100%}.statusArea [hidden]{display:none!important}
-.hintInline{display:flex;flex-direction:column;gap:3px;height:clamp(88px,14dvh,126px);min-height:0;overflow:hidden;border:1px solid #ddc6a9;border-radius:12px;padding:7px 10px;background:#fff9ef;text-align:left}
-.hintHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;line-height:1.2;font-size:12px;color:#49382e}.hintHead strong{min-width:0;overflow-wrap:anywhere}
+.hintInline{display:flex;flex-direction:column;gap:3px;height:clamp(110px,17dvh,150px);min-height:0;overflow:hidden;border:1px solid #ddc6a9;border-radius:12px;padding:7px 10px;background:#fff9ef;text-align:left}
+.hintHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;line-height:1.2;font-size:12px;color:#49382e}.hintHead strong{min-width:0;overflow-wrap:anywhere}.hintHeadActions{display:flex;gap:4px;flex:none}.hintHeadActions .hintClose{padding:0 5px}
 .hintClose{background:#eadac7;border-radius:7px;min-width:28px;min-height:26px;font-size:13px;font-weight:700;flex:none}
 .hintBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;white-space:pre-line;overflow-wrap:anywhere;font-size:12px;line-height:1.45;color:#795d49;padding-right:3px;scrollbar-width:thin;scrollbar-color:#bca78d transparent}
 @media(orientation:portrait){main:has(.hintInline:not([hidden])) .rules{padding:3px 4px}main:has(.hintInline:not([hidden])) .rules b{display:none}main:has(.hintInline:not([hidden])) .gestureGuide > span{padding:3px 8px}main:has(.hintInline:not([hidden])) .footer{display:none}main:has(.hintInline:not([hidden])){gap:4px}}
@@ -102,7 +102,7 @@ html[lang=th] .gameOptions .toggle{font-size:10px}html[lang=th] .actions .pill{f
 <div class="gestureGuide"><span><b><span data-en="Tap / drag" data-th="แตะ / ลาก">Tap / drag</span></b> ✕</span><span id="doubleGuide"><b>Double tap</b> 🐱</span></div>
 <div class="actions"><button id="undo" class="pill"><span data-en="↶ Undo" data-th="↶ ย้อนกลับ">↶ Undo</span></button><button id="hint" class="pill"><span data-en="💡 Hint" data-th="💡 คำใบ้">💡 Hint</span></button><button id="restart" class="pill">↻ Restart</button><button id="sandboxBtn" class="pill">🧪 Sandbox</button></div>
 <div class="gameOptions"><label class="toggle"><input id="auto" type="checkbox"> <span data-en="Auto mark" data-th="กากบาทอัตโนมัติ">Auto mark</span></label><label class="toggle"><input id="highContrast" type="checkbox"> <span data-en="High contrast" data-th="สีเข้มชัด">High contrast</span></label><label class="toggle" title="Show region numbers to help distinguish colors"><input id="regionNumbers" type="checkbox" aria-label="Color vision aid: show region numbers"> <span data-en="Color vision aid" data-th="เลขช่วยแยกสี">Color vision aid</span></label></div>
-<div id="statusArea" class="statusArea"><div id="msg" class="msg" role="status" aria-live="polite">Find all the hidden orange cats!</div><section id="hintPanel" class="hintInline" hidden aria-label="Logical hint"><div class="hintHead"><strong id="hintTitle"></strong><button id="hintClose" class="hintClose" aria-label="Close hint">✕</button></div><div id="hintGuideKey" class="hintGuideKey" hidden></div><div id="hintBody" class="hintBody" tabindex="0" aria-live="polite"></div></section></div><div class="footer"><span data-en="Mafew's little logic club · Made with ♥" data-th="ชมรมตรรกะของมะฟิว · ทำด้วย ♥">Mafew's little logic club · Made with ♥</span></div>
+<div id="statusArea" class="statusArea"><div id="msg" class="msg" role="status" aria-live="polite">Find all the hidden orange cats!</div><section id="hintPanel" class="hintInline" hidden aria-label="Logical hint"><div class="hintHead"><strong id="hintTitle"></strong><div class="hintHeadActions"><button id="hintScroll" class="hintClose" hidden aria-label="Scroll hint">↓</button><button id="hintClose" class="hintClose" aria-label="Close hint">✕</button></div></div><div id="hintGuideKey" class="hintGuideKey" hidden></div><div id="hintBody" class="hintBody" tabindex="0" aria-live="polite"></div></section></div><div class="footer"><span data-en="Mafew's little logic club · Made with ♥" data-th="ชมรมตรรกะของมะฟิว · ทำด้วย ♥">Mafew's little logic club · Made with ♥</span></div>
 </main><div id="levelModal" class="modal" hidden><section class="panel levelPanel" role="dialog" aria-modal="true" aria-label="Select level"><div class="levelHead"><h2><span data-en="Select Level" data-th="เลือกด่าน">Select Level</span></h2><button id="levelClose" class="pill" aria-label="Close level selection">✕</button></div><div class="levelSummary"><span id="levelRange"></span><span id="completedCount"></span></div><div id="levelGrid" class="levelGrid"></div><div class="levelNav"><button id="prevPage" class="pill" aria-label="Previous page">‹</button><span id="pageNumber"></span><button id="nextPage" class="pill" aria-label="Next page">›</button></div><div class="levelJump"><button id="currentPage" class="pill"><span data-en="Current level" data-th="ด่านปัจจุบัน">Current level</span></button><label><span data-en="Go to" data-th="ไปที่">Go to</span> <input id="jumpInput" type="number" min="1" max="500" inputmode="numeric" aria-label="Level number" placeholder="1–500"></label><button id="jumpBtn" class="pill"><span data-en="Go" data-th="ไป">Go</span></button></div><p class="levelNote"><span data-en="All 500 levels available · ✓ Completed" data-th="เล่นได้ทั้ง 500 ด่าน · ✓ ผ่านแล้ว">All 500 levels available · ✓ Completed</span></p></section></div><div id="modal" class="modal" hidden><div class="panel"><div id="mascot" class="bigcat"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalPrimary" class="pill"></button><button id="modalClose" class="pill"><span data-en="Back to board" data-th="กลับกระดาน">Back to board</span></button></div></div>
 <script>
 "use strict";
@@ -274,7 +274,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
    if(Number.isInteger(failedUnit)){en.push('• '+groups[failedUnit].name+' has no possible cat square left (red conflict frame).');th.push('• '+unitTh(groups[failedUnit])+' ไม่เหลือช่องวางแมวเลย (กรอบแดงจุดขัดแย้ง)');}
    else if(p?.bad){en.push(p.bad);th.push(thaiHintBody(p.bad))}
    else{en.push('No valid completion exists with these crosses.');th.push('ไม่สามารถแก้โจทย์ได้ตามกติกาด้วยกากบาทชุดนี้')}
-   if(repair!==null){en.push('Review '+at(repair)+': removing this orange-framed cross restores a valid completion.');th.push('ตรวจสอบ '+at(repair)+': เมื่อลบกากบาทกรอบส้มช่องนี้ กระดานจะกลับมามีทางแก้ที่ถูกกติกา');}
+   if(repair!==null){en.unshift('Review '+at(repair)+': removing this orange-framed cross restores a valid completion.');th.unshift('ตรวจสอบ '+at(repair)+': เมื่อลบกากบาทกรอบส้มช่องนี้ กระดานจะกลับมามีทางแก้ที่ถูกกติกา');}
    else if(checks.length){en.push('Inspect the orange-framed crosses. At least one player cross is inconsistent; the frames are review candidates, not proof that each is wrong.');th.push('ลองตรวจสอบกากบาทกรอบส้ม อย่างน้อยหนึ่งกากบาทขัดกับโจทย์ แต่กรอบเหล่านี้เป็นเพียงช่องให้ทบทวน ไม่ได้แปลว่าผิดทุกช่อง');}
    else{en.push('Recheck your board or use Undo.');th.push('ตรวจสอบกระดานหรือกดย้อนกลับ')}
    const tip=result('review',-1,'Review your crosses',en.join('\n'),forced.map(s=>s.cell),relatedUnits,[],th.join('\n'));
@@ -393,7 +393,15 @@ function updateGuideKey(info,tip){const key=$('hintGuideKey');key.hidden=!info;i
  if(info.review){if(info.review.forced.length)entries.push(['sourceKey',tr('Forced position','ช่องที่ถูกบังคับ')]);if(info.review.failure.length)entries.push(['conflictKey',tr('Contradiction','จุดขัดแย้ง')]);if(info.review.checks.length)entries.push(['reviewKey',tr('Review cross','ตรวจสอบกากบาท')]);}else if(info.cells.size)entries.push(['sourceKey',tr('Reason / candidates','ช่องประกอบเหตุผล')]);
  key.innerHTML=entries.map(([c,label])=>'<span class="'+c+'"><i></i>'+label+'</span>').join('');key.hidden=!entries.length
 }
-function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').dataset.body!==body){const panel=$('hintBody');panel.dataset.body=body;panel.innerHTML='';for(const line of body.split('\n')){if(!line.trim())continue;const p=document.createElement('p');p.textContent=line;if(line.startsWith('• '))p.className='proofBullet';else if(line.startsWith('To exclude ')||line.startsWith('เหตุผลที่กากบาท '))p.className='proofCase';else if(line.startsWith('Could not fully verify ')||line.startsWith('ยังตรวจสอบกากบาททั้งหมดไม่ได้'))p.className='proofNote';panel.append(p)}}}
+function updateHintScroll(){
+ const p=$('hintBody'),btn=$('hintScroll');
+ const overflow=p.clientHeight>0&&p.scrollHeight>p.clientHeight+2;
+ btn.hidden=!overflow||$('hintPanel').hidden;
+ const bottom=p.scrollTop+p.clientHeight>=p.scrollHeight-2;
+ btn.textContent=bottom?'↑':'↓';
+ btn.setAttribute('aria-label',bottom?tr('Return to top of hint','กลับไปต้นคำใบ้'):tr('Read more hint details','อ่านคำใบ้เพิ่มเติม'));
+}
+function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').dataset.body!==body){const panel=$('hintBody');panel.dataset.body=body;panel.innerHTML='';for(const line of body.split('\n')){if(!line.trim())continue;const p=document.createElement('p');p.textContent=line;if(line.startsWith('• '))p.className='proofBullet';else if(line.startsWith('To exclude ')||line.startsWith('เหตุผลที่กากบาท '))p.className='proofCase';else if(line.startsWith('Could not fully verify ')||line.startsWith('ยังตรวจสอบกากบาททั้งหมดไม่ได้'))p.className='proofNote';panel.append(p)}}requestAnimationFrame(updateHintScroll)}
 function updateLanguage(){
  document.documentElement.lang=lang;
  const aria={music:['Toggle music','เปิดหรือปิดเพลง'],sound:['Toggle sound effects','เปิดหรือปิดเสียงประกอบ'],levelSelect:['Select level','เลือกด่าน'],legend:['Color regions','พื้นที่สี'],board:['Puzzle board','กระดานเกม'],levelClose:['Close level selection','ปิดเมนูเลือกด่าน'],prevPage:['Previous page','หน้าก่อนหน้า'],nextPage:['Next page','หน้าถัดไป'],jumpInput:['Level number','หมายเลขด่าน'],regionNumbers:['Color vision aid: show region numbers','ตัวช่วยแยกสี: แสดงเลขประจำพื้นที่สี'],hintPanel:['Logical hint','คำใบ้เชิงตรรกะ'],levelModal:['Select level','เลือกด่าน']};for(const [id,words] of Object.entries(aria))$(id).setAttribute('aria-label',tr(...words));
@@ -433,6 +441,8 @@ $('hint').onclick=()=>{if(sandbox||won||failed)return;const {n,b}=level(),tip=lo
 function invalidateReview(){if(!activeHint?.review)return;activeHint={kind:'review',target:-1,targets:[],context:[],units:[],title:'Board changed',body:'Tap Hint to check the updated board.',bodyTh:'กดคำใบ้อีกครั้งเพื่อตรวจสอบกระดานล่าสุด'};hinted=-1;hintContext.clear();refreshHint()}
 function hideHint(redraw=true){activeHint=null;$('hintPanel').hidden=true;$('msg').hidden=false;hinted=-1;hintKind='';hintContext.clear();if(redraw){lastTap=null;msg(sandbox?'TEST MODE · changes are temporary.':cats.size+' / '+level().n+' cats found!');render()}}
 $('hintClose').onclick=()=>hideHint();
+$('hintScroll').onclick=()=>{const p=$('hintBody');if(p.scrollTop+p.clientHeight>=p.scrollHeight-2)p.scrollTop=0;else p.scrollTop+=Math.max(24,p.clientHeight-18);updateHintScroll()};
+$('hintBody').addEventListener('scroll',updateHintScroll,{passive:true});window.addEventListener('resize',updateHintScroll,{passive:true});
 $('langBtn').onclick=()=>{lang=lang==='en'?'th':'en';lastTap=null;render();if(!$('levelModal').hidden)renderLevelPage();save()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hintPanel').hidden&&$('levelModal').hidden&&$('modal').hidden&&!sandbox)hideHint()});
 function trialCross(i){return trialMarks.has(i)||(!trialErased.has(i)&&!ghosts.has(i)&&(marks.has(i)||(auto&&blocked(i))))}
