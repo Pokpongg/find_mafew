@@ -49,9 +49,9 @@ let gameMode=validMode(saved.gameMode)?saved.gameMode:oldActive?'casual':'classi
 let auto=MODES[gameMode].auto,maxLives=MODES[gameMode].lives;
 let cats=new Set(),marks=new Set(),lives=maxLives,history=[],hinted=-1,won=false,failed=false,bad=-1,hints=0,ctx=null,gesture=null,lastTap=null,audioReady=false;
 function save(){try{localStorage.setItem('mafew-v1',JSON.stringify({unlocked,index,score,best,sound,music,gameMode,state:{cats:[...cats],marks:[...marks],lives,hints,won,failed}}))}catch(e){}}
-let pendingSfx=null,lastSfxContext=null;
-function ensureAudio(){try{if(document.hidden||!sound)return null;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx||ctx.state==='closed'){ctx=new A();lastSfxContext=ctx;const current=ctx;current.onstatechange=()=>{if(ctx===current&&current.state==='running'&&pendingSfx&&!document.hidden){let p=pendingSfx;pendingSfx=null;if(performance.now()-p.time<900)playTone(p.type,current)}}}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}catch(e){return null}}
-function resetSfx(){pendingSfx=null;const old=ctx;ctx=null;lastSfxContext=null;if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}}
+let pendingSfx=null;
+function ensureAudio(){try{if(document.hidden||!sound)return null;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx||ctx.state==='closed'){ctx=new A();const current=ctx;current.onstatechange=()=>{if(ctx===current&&current.state==='running'&&pendingSfx&&!document.hidden){let p=pendingSfx;pendingSfx=null;if(performance.now()-p.time<900)playTone(p.type,current)}}}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}catch(e){return null}}
+function resetSfx(){pendingSfx=null;const old=ctx;ctx=null;if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}}
 function noteHz(m){return 440*Math.pow(2,(m-69)/12)}
 // Original 16-bar "Mafew's Naptime" theme, with warm felt keys and soft bass.
 const melody=[
@@ -78,8 +78,8 @@ function makeMusicWav(){
 function getMusic(){if(musicPlayer)return musicPlayer;try{musicUrl=URL.createObjectURL(makeMusicWav());let p=new Audio();p.loop=true;p.preload='auto';p.src=musicUrl;p.volume=.72;p.setAttribute('playsinline','');p.addEventListener('pause',()=>{if(music&&audioReady&&foreground&&!document.hidden)updateAudioLabel()});p.addEventListener('playing',updateAudioLabel);musicPlayer=p;return p}catch(e){return null}}
 function updateAudioLabel(){const el=$('music');el.textContent=!music?'♫ Off':audioReady&&foreground&&!document.hidden&&(!musicPlayer||musicPlayer.paused)?'♫ Resume':'♫ On';el.setAttribute('aria-pressed',music)}
 function stopMusic(){playEpoch++;musicPending=null;if(musicPlayer)musicPlayer.pause();updateAudioLabel()}
-function startMusic(force=false){if(!music||!audioReady||!foreground||document.hidden)return;let p=getMusic();if(!p)return;if(!p.paused&&!force){updateAudioLabel();return}if(musicPending&&!force)return;let epoch=++playEpoch;try{let promise=p.play();musicPending=promise||null;Promise.resolve(promise).then(()=>{if(epoch!==playEpoch)return;musicPending=null;if(!music||!foreground||document.hidden)p.pause();updateAudioLabel()}).catch(()=>{if(epoch!==playEpoch)return;musicPending=null;updateAudioLabel()})}catch(e){musicPending=null;updateAudioLabel()}}
-function activateAudio(e){if(!music&&!sound)return;audioReady=true;if(document.hidden)return;foreground=true;startMusic(true);if(sound)ensureAudio()}
+function startMusic(force=false){if(!music||!audioReady||!foreground||document.hidden)return;let p=getMusic();if(!p)return;if(!p.paused){updateAudioLabel();return}if(musicPending&&!force)return;let epoch=++playEpoch;try{let promise=p.play();musicPending=promise||null;Promise.resolve(promise).then(()=>{if(epoch!==playEpoch)return;musicPending=null;if(!music||!foreground||document.hidden)p.pause();updateAudioLabel()}).catch(()=>{if(epoch!==playEpoch)return;musicPending=null;updateAudioLabel()})}catch(e){musicPending=null;updateAudioLabel()}}
+function activateAudio(e){if(e?.target?.closest?.('#music'))return;if(!music&&!sound)return;audioReady=true;if(document.hidden)return;foreground=true;startMusic(true);if(sound)ensureAudio()}
 function leaveAudio(){foreground=false;stopMusic();resetSfx()}
 function returnAudio(){if(document.hidden)return;foreground=true;if(audioReady){startMusic();if(sound)ensureAudio()}}
 document.addEventListener('pointerup',activateAudio,{passive:true,capture:true});
@@ -113,7 +113,7 @@ function finish(){won=true;let points=Math.round(Math.max(0,level().n*100+lives*
 function show(title,body,label,action){$('modalTitle').textContent=title;$('modalText').textContent=body;$('modalPrimary').textContent=label;$('modalPrimary').onclick=()=>{$('modal').hidden=true;action()};$('modal').hidden=false}
 function start(i){index=i;cats=new Set();marks=new Set();lives=maxLives;hints=0;history=[];won=false;failed=false;hinted=-1;bad=-1;lastTap=null;gesture=null;$('modal').hidden=true;msg('Find all '+level().n+' hidden orange cats!');render();save()}
 $('modalClose').onclick=()=>{$('modal').hidden=true};
-$('music').onclick=()=>{if(music&&audioReady&&musicPlayer?.paused){startMusic(true);return}music=!music;if(music){audioReady=true;startMusic(true)}else stopMusic();render();save()};
+$('music').onclick=()=>{if(music&&audioReady&&(!musicPlayer||musicPlayer.paused)){startMusic(true);return}music=!music;if(music){audioReady=true;startMusic(true)}else stopMusic();render();save()};
 $('sound').onclick=()=>{sound=!sound;if(sound)tone('mark');else resetSfx();render();save()};
 function changeMode(m){if(!validMode(m)||m===gameMode)return;const apply=()=>{gameMode=m;auto=MODES[m].auto;maxLives=MODES[m].lives;start(index)};if(!won&&!failed&&(cats.size||marks.size||lives<maxLives||hints)){render();show('Switch to '+m[0].toUpperCase()+m.slice(1)+'?','Changing mode restarts this level. Unlocked levels and best scores stay.','Switch mode',apply)}else apply()}
 $('gameMode').onchange=e=>changeMode(e.target.value);$('levelSelect').onchange=e=>start(Number(e.target.value));$('restart').onclick=()=>{if(cats.size||marks.size){show('Start over?','Your progress in this level will be reset.','Restart',()=>start(index))}else start(index)};
