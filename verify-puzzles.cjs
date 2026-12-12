@@ -5,7 +5,8 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const base = JSON.parse(source.match(/const levels=(\[[^\n]*\]);/)[1]);
 const extra = JSON.parse(source.match(/const extraLevels=(\[[^\n]*\]);/)[1]);
-const boards = base.concat(extra.map(([n,b,s]) => ({
+const campaign = JSON.parse(source.match(/const campaignSeed=(\[[^\n]*\]);/)[1]);
+const boards = base.concat(extra.concat(campaign).map(([n,b,s]) => ({
   n, b: Array.from(b,c=>parseInt(c,16)), s: Array.from(s,c=>parseInt(c,16))
 })));
 const hist={}, canonical=new Set();
