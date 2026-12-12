@@ -185,7 +185,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
  const result=(kind,target,title,body,context=[],units=[],targets=target>=0?[target]:[],bodyTh=null)=>({kind,target,title,body,context,units,targets,bodyTh});
  const unit=g=>groups.findIndex(x=>x.name===g.name);
  const unitTh=g=>localGroup(g.name);
- const noteTh='\nเหตุผลนี้อยู่บนสมมติฐานว่ากากบาทเดิมของคุณถูกต้อง';
+ let noteTh='';
  const batch=(targets,title,en,th,context=[],units=[])=>result('cross',targets[0],title,en,context,units,targets,th);
  const countText=a=>a.length===1?'the outlined square':'all '+a.length+' outlined squares';
  const countTh=a=>'ช่องกรอบแดง'+(a.length>1?'ทั้ง '+a.length+' ช่อง':'');
@@ -251,8 +251,10 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
  }
  const base=propagate(known,excluded);
  if(base.bad)return noMove('Review your crosses','Your current marks lead to a contradiction.\n'+[...base.trace,base.bad].join('\n')+'\nRecheck your crosses or use Undo. No marks were changed.');
- if(search(known,excluded)===-1)return noMove('Review your crosses','There is no valid completion with all the current crosses. At least one exclusion needs reviewing. Try Undo or remove uncertain crosses; no answer has been revealed.');
- const note='\nThis assumes your existing crosses are correct.';
+ const feasibility=search(known,excluded);
+ if(feasibility===-1)return noMove('Review your crosses','There is no valid completion with all the current crosses. At least one exclusion needs reviewing. Try Undo or remove uncertain crosses; no answer has been revealed.');
+ const note=feasibility===0?'\nCould not fully verify your current crosses within the search limit.':'';
+ noteTh=feasibility===0?'\nยังตรวจสอบกากบาททั้งหมดไม่ได้ภายในขีดจำกัดการค้นหา':'';
  // One reason, every remaining square it excludes.
  if(!autoMark){
    const choices=[];
@@ -316,7 +318,7 @@ function thaiHintBody(s){
  [/^Your current marks lead to a contradiction\.$/,'กากบาทที่มีอยู่ทำให้เกิดข้อขัดแย้ง'],
  [/^Recheck your crosses or use Undo\. No marks were changed\.$/,'ตรวจสอบกากบาทอีกครั้งหรือกดย้อนกลับ ระบบยังไม่ได้เปลี่ยนกากบาทใด ๆ'],
  [/^There is no valid completion with all the current crosses\. At least one exclusion needs reviewing\. Try Undo or remove uncertain crosses; no answer has been revealed\.$/,'เมื่อใช้กากบาททั้งหมดที่มี จะไม่สามารถแก้โจทย์ได้ตามกติกา ควรตรวจสอบอย่างน้อยหนึ่งช่อง ลองย้อนกลับหรือลบกากบาทที่ไม่แน่ใจ ระบบไม่ได้เปิดเผยเฉลย'],
- [/^This assumes your existing crosses are correct\.$/,'เหตุผลนี้อยู่บนสมมติฐานว่ากากบาทเดิมของคุณถูกต้อง'],
+ [/^Could not fully verify your current crosses within the search limit\.$/,'ยังตรวจสอบกากบาททั้งหมดไม่ได้ภายในขีดจำกัดการค้นหา'],
  [/^(R\d+C\d+) can be crossed out because the confirmed cat at (R\d+C\d+) is in the same (row|column|color region)\.$/,(_,a,b,c)=>a+' กากบาทได้ เพราะแมวที่ยืนยันแล้วใน '+b+' อยู่'+({'row':'แถว','column':'คอลัมน์','color region':'พื้นที่สี'})[c]+'เดียวกัน'],
  [/^(R\d+C\d+) can be crossed out because the confirmed cat at (R\d+C\d+) touches this square, including diagonally\.$/,(_,a,b)=>a+' กากบาทได้ เพราะอยู่ติดกับแมวที่ยืนยันแล้วใน '+b+' (รวมแนวทแยง)'],
  [/^Every row, column and color has exactly one cat, and cats cannot touch\.$/,'แต่ละแถว คอลัมน์ และสีต้องมีแมวหนึ่งตัว และแมวห้ามอยู่ติดกัน'],
@@ -359,7 +361,7 @@ function updateGuideKey(info,tip){const key=$('hintGuideKey');key.hidden=!info;i
  if(info.cells.size)entries.push(['sourceKey',tr('Reason / candidates','ช่องประกอบเหตุผล')]);
  key.innerHTML=entries.map(([c,label])=>'<span class="'+c+'"><i></i>'+label+'</span>').join('');key.hidden=!entries.length
 }
-function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').dataset.body!==body){const panel=$('hintBody');panel.dataset.body=body;panel.innerHTML='';for(const line of body.split('\n')){if(!line.trim())continue;const p=document.createElement('p');p.textContent=line;if(line.startsWith('• '))p.className='proofBullet';else if(line.startsWith('To exclude ')||line.startsWith('เหตุผลที่กากบาท '))p.className='proofCase';else if(line.startsWith('This assumes ')||line.startsWith('เหตุผลนี้อยู่บนสมมติฐาน'))p.className='proofNote';panel.append(p)}}}
+function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').dataset.body!==body){const panel=$('hintBody');panel.dataset.body=body;panel.innerHTML='';for(const line of body.split('\n')){if(!line.trim())continue;const p=document.createElement('p');p.textContent=line;if(line.startsWith('• '))p.className='proofBullet';else if(line.startsWith('To exclude ')||line.startsWith('เหตุผลที่กากบาท '))p.className='proofCase';else if(line.startsWith('Could not fully verify ')||line.startsWith('ยังตรวจสอบกากบาททั้งหมดไม่ได้'))p.className='proofNote';panel.append(p)}}}
 function updateLanguage(){
  document.documentElement.lang=lang;
  const aria={music:['Toggle music','เปิดหรือปิดเพลง'],sound:['Toggle sound effects','เปิดหรือปิดเสียงประกอบ'],levelSelect:['Select level','เลือกด่าน'],legend:['Color regions','พื้นที่สี'],board:['Puzzle board','กระดานเกม'],levelClose:['Close level selection','ปิดเมนูเลือกด่าน'],prevPage:['Previous page','หน้าก่อนหน้า'],nextPage:['Next page','หน้าถัดไป'],jumpInput:['Level number','หมายเลขด่าน'],regionNumbers:['Color vision aid: show region numbers','ตัวช่วยแยกสี: แสดงเลขประจำพื้นที่สี'],hintPanel:['Logical hint','คำใบ้เชิงตรรกะ'],levelModal:['Select level','เลือกด่าน']};for(const [id,words] of Object.entries(aria))$(id).setAttribute('aria-label',tr(...words));
