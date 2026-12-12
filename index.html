@@ -109,13 +109,13 @@ html[lang=th] .gameOptions .toggle{font-size:10px}html[lang=th] .actions .pill{f
 /* Lower hint lesson retains full natural height and the original rule strip. */
 @media(orientation:portrait){main:has(.hintInline:not([hidden])) .rules{font-size:10px;line-height:1.2;padding:3px 4px}main:has(.hintInline:not([hidden])) .rules b{display:none}main:has(.hintInline:not([hidden])) .hintBody{min-height:2.65em}}
 @media(orientation:landscape) and (max-height:600px){main:has(.hintInline:not([hidden])) .rules{padding:2px 4px;font-size:10px}main:has(.hintInline:not([hidden])) .hintBody{min-height:0}}
-.mathLink{display:inline-block;color:#85654d;font-size:11px;font-weight:650;line-height:1.3;text-decoration:none;margin-top:2px;touch-action:manipulation}.mathLink:hover,.mathLink:focus-visible{text-decoration:underline}.mathLink:focus-visible{outline:2px solid #8b4e32;outline-offset:2px;border-radius:2px}@media(max-height:580px){.mathLink{font-size:10px}}.modePanel{width:min(100%,430px);padding:18px;max-height:100%;overflow:auto}.modeList{display:grid;gap:7px}.modeChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:9px 12px;background:#fffaf3;border:1px solid #e8d8c7;border-radius:12px;font-weight:700}.modeChoice small{display:block;font-weight:400;color:#795d49}.modeChoice .stars{color:#a56c29;white-space:nowrap}.modeExtras{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:9px}.modePanel .modeChoice{margin:0}.modePanel h2{font-size:22px}.modePanel p{font-size:12px}.levelTile.pending{border-style:dashed}.modeProgress{font-size:12px;color:#795d49;min-height:1.4em}.modePanel .pill{font-size:12px}.dot[data-focus-region]{padding:0;cursor:pointer;touch-action:manipulation}.dot.focusDot{outline:2px solid #49382e;outline-offset:2px}.hintHeadActions .hintClose[title]{cursor:pointer}</style></head><body><main>
+.mathLink{display:inline-block;color:#85654d;font-size:11px;font-weight:650;line-height:1.3;text-decoration:none;margin-top:2px;touch-action:manipulation}.mathLink:hover,.mathLink:focus-visible{text-decoration:underline}.mathLink:focus-visible{outline:2px solid #8b4e32;outline-offset:2px;border-radius:2px}@media(max-height:580px){.mathLink{font-size:10px}}.modePanel{width:min(100%,430px);padding:18px;max-height:100%;overflow:auto}.modeList{display:grid;gap:7px}.modeChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:9px 12px;background:#fffaf3;border:1px solid #e8d8c7;border-radius:12px;font-weight:700}.modeChoice small{display:block;font-weight:400;color:#795d49}.modeChoice .stars{color:#a56c29;white-space:nowrap}.modeExtras{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:9px}.modePanel .modeChoice{margin:0}.modePanel h2{font-size:22px}.modePanel p{font-size:12px}.levelTile.pending{border-style:dashed}.modeProgress{font-size:12px;color:#795d49;min-height:1.4em}.modePanel .pill{font-size:12px}.dot[data-focus-region]{padding:0;cursor:pointer;touch-action:manipulation}.dot.focusDot{outline:2px solid #49382e;outline-offset:2px}.hintHeadActions .hintClose[title]{cursor:pointer}.board .cell.hintSource{box-shadow:inset 0 0 0 2px #252942,inset 0 0 0 4px #fff;z-index:1}.board .cell.hintRegion:not(.hintCross):not(.hintCat):not(.hintSource){box-shadow:inset 0 0 0 2px #44345d,inset 0 0 0 3px #fff}.hintGuideKey .sourceKey i{background:#fff;border:2px solid #252942;box-shadow:0 0 0 1px #fff}.hintGuideKey .rowKey i,.hintGuideKey .colKey i{border-width:2px}.hintGuideKey .regionKey i{border:2px solid #44345d;background:#fff}.hintGuideKey i{width:13px;height:13px}.hintGuideKey{font-size:11px}.actions #hint{white-space:nowrap}</style></head><body><main>
 <header><div><h1>Finding maFew 🐾</h1><a id="mathLink" class="mathLink" href="math-en.html" target="_blank" rel="noopener" aria-label="Read the mathematical foundations">∑ Math notes</a><p class="sub"><span data-en="A little logic. A lot of cat." data-th="ตรรกะนิดหน่อย แมวเต็มไปหมด">A little logic. A lot of cat.</span></p></div><div class="audioControls"><button id="langBtn" class="pill" aria-label="Change language">TH</button><button id="music" class="pill" aria-label="Toggle music">♫ On</button><button id="sound" class="pill" aria-label="Toggle sound effects">SFX On</button></div></header>
 <div class="stats"><div class="stat"><small><span data-en="Level" data-th="ด่าน">Level</span></small><strong id="levelNo"></strong></div><div class="stat"><small><span data-en="Score" data-th="คะแนน">Score</span></small><strong id="score"></strong></div><div id="fish" class="fish" aria-label="Lives"></div><button id="levelSelect" class="pill" aria-label="Select level"></button></div>
 <div id="ruleSlot" class="ruleSlot"><div id="rulesPanel" class="rules"><span><b>🐈</b><span data-en="1 per color" data-th="สีละ 1 ตัว">1 per color</span></span><span><b>▦</b><span data-en="1 per row &amp; column" data-th="แถวและคอลัมน์ละ 1 ตัว">1 per row & column</span></span><span><b>↔</b><span data-en="No touching, even diagonally" data-th="ห้ามติดกันแม้แนวทแยง">No touching, even diagonally</span></span></div></div>
 <div id="legend" class="legend" aria-label="Color regions"></div><div class="boardSpace"><div id="board" class="board" aria-label="Puzzle board"></div></div>
 <div class="gestureGuide"><span><b><span data-en="Tap / drag" data-th="แตะ / ลาก">Tap / drag</span></b> ✕</span><span id="doubleGuide"><b>Double tap</b> 🐱</span></div>
-<div class="actions"><button id="undo" class="pill"><span data-en="↶ Undo" data-th="↶ ย้อนกลับ">↶ Undo</span></button><button id="hint" class="pill"><span data-en="💡 Hint" data-th="💡 คำใบ้">💡 Hint</span></button><button id="restart" class="pill">↻ Restart</button><button id="sandboxBtn" class="pill">🧪 Sandbox</button></div>
+<div class="actions"><button id="undo" class="pill"><span data-en="↶ Undo" data-th="↶ ย้อนกลับ">↶ Undo</span></button><button id="hint" class="pill"><span data-en="💡 Hint −25" data-th="💡 คำใบ้ −25">💡 Hint −25</span></button><button id="restart" class="pill">↻ Restart</button><button id="sandboxBtn" class="pill">🧪 Sandbox</button></div>
 <div class="gameOptions"><label class="toggle"><input id="auto" type="checkbox"> <span data-en="Auto mark" data-th="กากบาทอัตโนมัติ">Auto mark</span></label><label class="toggle"><input id="highContrast" type="checkbox"> <span data-en="High contrast" data-th="สีเข้มชัด">High contrast</span></label><label class="toggle" title="Show region numbers to help distinguish colors"><input id="regionNumbers" type="checkbox" aria-label="Color vision aid: show region numbers"> <span data-en="Color vision aid" data-th="เลขช่วยแยกสี">Color vision aid</span></label></div>
 <div id="statusArea" class="statusArea"><div id="msg" class="msg" role="status" aria-live="polite">Find all the hidden orange cats!</div><section id="hintPanel" class="hintInline" hidden aria-label="Logical hint"><div class="hintHead"><strong id="hintTitle"></strong><div class="hintHeadActions"><button id="hintPrev" class="hintClose" aria-label="Previous step">‹</button><span id="hintStepCount"></span><button id="hintNext" class="hintClose" aria-label="Next step">›</button><button id="hintClose" class="hintClose" aria-label="Close hint">✕</button></div></div><div id="hintBody" class="hintBody" aria-live="polite"></div><div id="hintGuideKey" class="hintGuideKey" hidden></div></section></div><div class="footer"><span data-en="maFew's little logic club · Made with ♥" data-th="ชมรมตรรกะของมะฟิว · ทำด้วย ♥">maFew's little logic club · Made with ♥</span></div>
 </main><div id="modeModal" class="modal" hidden><section class="panel modePanel" role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="levelHead"><h2 id="modeTitle"></h2><button id="modeClose" class="pill" aria-label="Close">✕</button></div><p id="modeSub"></p><div id="modeList" class="modeList"></div><div id="modeExtras" class="modeExtras"></div></section></div><div id="genModal" class="modal" hidden><section class="panel" role="dialog" aria-modal="true"><div class="bigcat" id="genCat"></div><h2 id="genTitle"></h2><p id="genStatus" class="modeProgress" role="status"></p><button id="genCancel" class="pill"></button></section></div><div id="levelModal" class="modal" hidden><section class="panel levelPanel" role="dialog" aria-modal="true" aria-label="Select level"><div class="levelHead"><button id="modeBack" class="pill">‹</button><h2 id="tierHeading">Select Level</h2><button id="levelClose" class="pill" aria-label="Close level selection">✕</button></div><div class="levelSummary"><span id="levelRange"></span><span id="completedCount"></span></div><div id="levelGrid" class="levelGrid"></div><div class="levelNav"><button id="prevPage" class="pill" aria-label="Previous page">‹</button><span id="pageNumber"></span><button id="nextPage" class="pill" aria-label="Next page">›</button></div><div class="levelJump"><button id="currentPage" class="pill"><span data-en="Current level" data-th="ด่านปัจจุบัน">Current level</span></button><label><span data-en="Go to" data-th="ไปที่">Go to</span> <input id="jumpInput" type="number" min="1" max="500" inputmode="numeric" aria-label="Level number" placeholder="1–500"></label><button id="jumpBtn" class="pill"><span data-en="Go" data-th="ไป">Go</span></button></div><p class="levelNote" id="tierNote"></p><button id="resetTier" class="pill"></button></section></div><div id="modal" class="modal" hidden><div class="panel"><div id="mascot" class="bigcat"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalPrimary" class="pill"></button><button id="modalClose" class="pill"><span data-en="Back to board" data-th="กลับกระดาน">Back to board</span></button></div></div>
@@ -218,7 +218,7 @@ function isAnswer(i){let l=level();return l.s[Math.floor(i/l.n)]===i%l.n}
 function hintFocusScore(n,b,i,focus){if(!focus)return 0;const r=Math.floor(i/n),c=i%n;let score=0;for(const f of focus.slice(0,8)){let q=f.cell;if(Number.isInteger(q)&&q>=0&&q<n*n){let rr=Math.floor(q/n),cc=q%n;score+=f.weight*(3*Number(b[i]===b[q])+Number(r===rr)+Number(c===cc)+Number(i===q))}else if(Number.isInteger(f.region))score+=f.weight*3*Number(b[i]===f.region)}return score}
 function hintPriority(n,b,tip,focus){const ts=tip.targets||[],cs=tip.context||[];const mean=a=>a.length?a.reduce((z,i)=>z+hintFocusScore(n,b,i,focus),0)/a.length:0;return 2*mean(ts)+mean(cs)+0.5*Math.log2(1+ts.length)-2*(techniqueStars(tip.title)-1)}
 
-function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
+function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null,playerHints=false){
  const N=n*n,ids=Array.from({length:N},(_,i)=>i),row=i=>Math.floor(i/n),col=i=>i%n,at=i=>'R'+(row(i)+1)+'C'+(col(i)+1);
  const groups=[...Array.from({length:n},(_,k)=>({name:'row '+(k+1),cells:ids.filter(i=>row(i)===k)})),...Array.from({length:n},(_,k)=>({name:'column '+(k+1),cells:ids.filter(i=>col(i)===k)})),...Array.from({length:n},(_,k)=>({name:'region '+(k+1)+' ('+colorNames[k]+')',cells:ids.filter(i=>b[i]===k)}))];
  const conflict=(i,j)=>i!==j&&(row(i)===row(j)||col(i)===col(j)||b[i]===b[j]||(Math.abs(row(i)-row(j))<=1&&Math.abs(col(i)-col(j))<=1));
@@ -249,7 +249,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
    return runs.map(r=>r.length>2?at(r[0])+'–'+at(r.at(-1)):r.map(at).join(', ')).join(', ');
  }
  function commonPeerExplanation(g,targets){
-   const pages=[{en:g.name[0].toUpperCase()+g.name.slice(1)+' must have one cat in the white-framed squares.',th:unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบขาว',context:g.list,targets:[],units:[unit(g)]}];
+   const pages=[{en:g.name[0].toUpperCase()+g.name.slice(1)+' must have one cat in the highlighted candidate squares.',th:unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบคู่สีเข้ม',context:g.list,targets:[],units:[unit(g)]}];
    const groupsByReason=new Map();
    for(const i of targets){
      const split=[[],[],[],[]];
@@ -262,15 +262,15 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
      if(!groupsByReason.has(sig))groupsByReason.set(sig,{targets:[],split});
      groupsByReason.get(sig).targets.push(i);
    }
-   const en=[g.name[0].toUpperCase()+g.name.slice(1)+' needs one cat in the white-framed squares.'],th=[unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบขาว'];
+   const en=[g.name[0].toUpperCase()+g.name.slice(1)+' needs one cat in the highlighted candidate squares.'],th=[unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบคู่สีเข้ม'];
    for(const {targets:ts,split} of groupsByReason.values()){
      en.push('To exclude '+coordinateList(ts)+':');th.push('เหตุผลที่กากบาท '+coordinateList(ts)+' ได้:');
      const rulesEn=['same '+colorNames[b[ts[0]]].toLowerCase()+' region','touching, including diagonally','same row','same column'];
      const rulesTh=['พื้นที่สีเดียวกัน ('+thaiColors[b[ts[0]]]+')','อยู่ติดกัน (รวมแนวทแยง)','แถวเดียวกัน','คอลัมน์เดียวกัน'];
      // Different target colors cannot share a nonempty same-region partition.
-     for(let k=0;k<4;k++){if(!split[k].length)continue;en.push('• '+coordinateList(split[k])+': '+rulesEn[k]+'.');th.push('• '+coordinateList(split[k])+': '+rulesTh[k]);pages.push({en:'If the cat is in a white-framed square, the red-framed '+(ts.length===1?'square conflicts':'squares conflict')+' with it: '+rulesEn[k]+'.',th:'ถ้าแมวอยู่ในช่องกรอบขาว ช่องกรอบแดงจะขัดกับกติกา: '+rulesTh[k],context:split[k],targets:ts,units:[unit(g)],examining:true})}
+     for(let k=0;k<4;k++){if(!split[k].length)continue;en.push('• '+coordinateList(split[k])+': '+rulesEn[k]+'.');th.push('• '+coordinateList(split[k])+': '+rulesTh[k]);pages.push({en:'If the cat is in a highlighted candidate square, the red-framed '+(ts.length===1?'square conflicts':'squares conflict')+' with it: '+rulesEn[k]+'.',th:'ถ้าแมวอยู่ในช่องกรอบคู่สีเข้ม ช่องกรอบแดงจะขัดกับกติกา: '+rulesTh[k],context:split[k],targets:ts,units:[unit(g)],examining:true})}
    }
-   en.push('Every possible cat position is covered, so cross out '+countText(targets)+'.');th.push('ไม่ว่าแมวจะอยู่ช่องใดในกรอบขาว กากบาท'+countTh(targets)+' ได้ทั้งหมด');
+   en.push('Every possible cat position is covered, so cross out '+countText(targets)+'.');th.push('ไม่ว่าแมวจะอยู่ช่องใดในกรอบคู่สีเข้ม กากบาท'+countTh(targets)+' ได้ทั้งหมด');
    pages.push({en:'Every possible cat position is covered. Cross out '+countText(targets)+'.',th:'ไม่ว่าแมวจะอยู่ช่องใด กากบาท'+countTh(targets)+' ได้ทั้งหมด',context:g.list,targets,units:[unit(g)],conclusion:true});if(note)pages.push({en:note.trim(),th:noteTh.trim(),context:g.list,targets,units:[unit(g)],conclusion:true});return {en:en.join('\n')+note,th:th.join('\n')+noteTh,pages};
  }
  // Exact-one propagation; each forced placement has a human-readable reason.
@@ -341,6 +341,22 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
  if(feasibility===-1)return reviewHint(null);
  const note=feasibility===0?'\nCould not fully verify your current crosses within the search limit.':'';
  noteTh=feasibility===0?'\nยังตรวจสอบกากบาททั้งหมดไม่ได้ภายในขีดจำกัดการค้นหา':'';
+ // Player-only direct deduction; canonical rating calls omit playerHints.
+ if(playerHints){
+   const rows=opts.filter(g=>unit(g)<n&&g.list.length>=2),cols=opts.filter(g=>unit(g)>=n&&unit(g)<2*n&&g.list.length>=2),triples=[];
+   for(const R of rows){const k=b[R.list[0]];if(!R.list.every(i=>b[i]===k))continue;
+     for(const C of cols){if(!C.list.every(i=>b[i]===k))continue;const i=unit(R)*n+unit(C)-n;if(!R.list.includes(i)||!C.list.includes(i))continue;
+       const U=[unit(R),unit(C),2*n+k],ctx=[...new Set([...R.list,...C.list])],G=groups[2*n+k];
+       const p=[
+         {en:R.name+' and '+C.name+' still need a cat. Their live candidates all lie in '+G.name+'.',th:unitTh(R)+' และ '+unitTh(C)+' ยังต้องมีแมว ตัวเลือกทั้งหมดอยู่ใน'+unitTh(G),context:ctx,units:U,targets:[]},
+         {en:'The region can hold only one cat. The row and column must therefore share the same cat, at their intersection.',th:'พื้นที่สีนี้มีแมวได้เพียงตัวเดียว แถวและคอลัมน์จึงต้องใช้แมวตัวเดียวกัน ณ จุดตัด',context:ctx,units:U,targets:[]},
+         {en:'Place a cat at '+at(i)+'. It is the only common candidate.'+note,th:'วางแมวที่ '+at(i)+' เพราะเป็นตัวเลือกร่วมเพียงช่องเดียว'+noteTh,context:ctx,units:U,targets:[i],conclusion:true}
+       ];
+       const h=result('cat',i,'Triple Intersection',p.map(x=>x.en).join('\n'),ctx,U,[i],p.map(x=>x.th).join('\n'));h.pages=p;triples.push(h);
+     }
+   }
+   if(triples.length){if(!local)return triples[0];return pick(triples);}
+ }
  // One reason, every remaining square it excludes.
  if(!autoMark){
    const choices=[];
@@ -424,7 +440,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
      const tupleText=tuples.length<=6?tuples.map(t=>'('+t.map(at).join(' + ')+')').join(' · '):'';
      const pages=[
        page(labels(chosen)+' need '+k+' different cats. Reject every pair of positions that conflicts.',labels(chosen,true)+' ต้องมีแมว '+k+' ตัวที่แตกต่างกัน ตัดชุดที่มีคู่ตำแหน่งขัดกัน',source,units),
-       page(tuples.length+' compatible '+(k===2?'pairs':'configurations')+' remain. '+(tupleText||'White frames show the supported candidates.'),'เหลือ '+tuples.length+' '+(k===2?'คู่':'ชุด')+' ที่อยู่ร่วมกันได้ '+(tupleText||'กรอบขาวแสดงตัวเลือกที่ยังอยู่ได้'),[...support],units)
+       page(tuples.length+' compatible '+(k===2?'pairs':'configurations')+' remain. '+(tupleText||'Candidate frames show the supported candidates.'),'เหลือ '+tuples.length+' '+(k===2?'คู่':'ชุด')+' ที่อยู่ร่วมกันได้ '+(tupleText||'กรอบคู่สีเข้มแสดงตัวเลือกที่ยังอยู่ได้'),[...support],units)
      ];
      if(kind==='cat')pages.push(page(at(targets[0])+' occurs in every compatible configuration. Place a cat there.',at(targets[0])+' อยู่ในทุกชุดที่เป็นไปได้ จึงวางแมวได้',[...support],units,targets,true));
      else{
@@ -460,7 +476,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
    const kind=forced.length?'cat':'cross';
    return stepped(kind,targets,'Mixed-unit exact cover',[
      page(labels(gs)+' each need exactly one cat. A cat at an intersection can satisfy more than one group.','ใน'+labels(gs,true)+' ต้องมีแมวกลุ่มละหนึ่งตัว แมวที่จุดตัดนับให้ได้มากกว่าหนึ่งกลุ่ม',source,units),
-     page(covers.length+' compatible local covers remain; white frames show the supported positions.','เหลือ '+covers.length+' ชุดที่ครอบคลุมทุกกลุ่มโดยไม่ขัดกัน กรอบขาวแสดงตำแหน่งที่ยังเป็นไปได้',[...support],units),
+     page(covers.length+' compatible local covers remain; Candidate frames show the supported positions.','เหลือ '+covers.length+' ชุดที่ครอบคลุมทุกกลุ่มโดยไม่ขัดกัน กรอบคู่สีเข้มแสดงตำแหน่งที่ยังเป็นไปได้',[...support],units),
      page(kind==='cat'?at(targets[0])+' belongs to every cover. Place a cat.':'No cover allows '+coordinateList(targets)+'. Cross out these cells.',kind==='cat'?at(targets[0])+' อยู่ในทุกชุด จึงวางแมวได้':'ไม่มีชุดใดรองรับ '+coordinateList(targets)+' จึงกากบาทได้',[...support],units,targets,true)
    ]);
  }
@@ -489,7 +505,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
    const extendedStrip=len===7&&lists.every(a=>a.length>=2)&&lists.reduce((sum,a)=>sum+a.length,0)>=30;
    return stepped('cross',targets,extendedStrip?'Extended strip matching':'Strip matching',[
      page(labels(gs)+' need one cat each. The cats must use different '+(axis===0?'columns':'rows')+' and regions, and consecutive cats cannot touch.','ใน'+labels(gs,true)+' ต้องมีแมวกลุ่มละหนึ่งตัว ใช้'+(axis===0?'คอลัมน์':'แถว')+'และพื้นที่สีไม่ซ้ำกัน แมวในแนวติดกันต้องไม่ชนกัน',lists.flat(),units),
-     page(paths+' complete compatible paths remain. White frames show their supported positions.','เหลือ '+paths+' เส้นทางที่เข้ากันได้ครบทั้งแถบ กรอบขาวแสดงตำแหน่งที่ยังรองรับได้',[...support],units),
+     page(paths+' complete compatible paths remain. Candidate frames show their supported positions.','เหลือ '+paths+' เส้นทางที่เข้ากันได้ครบทั้งแถบ กรอบคู่สีเข้มแสดงตำแหน่งที่ยังรองรับได้',[...support],units),
      page('No complete path contains '+coordinateList(targets)+'. Cross out these cells.','ไม่มีเส้นทางที่ถูกกติกาตลอดแถบซึ่งผ่าน '+coordinateList(targets)+' จึงกากบาทได้',[...support],units,targets,true)
    ]);
  }
@@ -552,7 +568,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false,focus=null){
 function techniqueStars(title){
  if(title==='Elimination · confirmed cat'||title==='Only possible square')return 1;
  if(title==='Locked candidates'||title==='Common-peer elimination')return 2;
- if(title==='Compatible pair analysis'||/^Locked set · [23] units$/.test(title))return 3;
+ if(title==='Triple Intersection'||title==='Compatible pair analysis'||/^Locked set · [23] units$/.test(title))return 3;
  if(title==='Compatible group analysis'||title==='Mixed-unit exact cover'||title.startsWith('Locked set ·'))return 4;
  if(title==='Strip matching'||title==='Common consequence'||title==='Proof by contradiction')return 5;
  if(title==='Extended strip matching'||title==='Extended forcing net'||title==='Nested contradiction'||title==='Deeper contradiction')return 6;
@@ -564,6 +580,7 @@ const DICT={"Board changed":"กระดานเปลี่ยนแล้ว
 function translate(s){
  if(lang!=='th')return s;
  if(DICT[s])return DICT[s];let m;
+ if(s==='Triple Intersection')return 'จุดตัดสามเงื่อนไข';
  if(s==='Strip matching')return 'วิเคราะห์การจับคู่ตลอดแถบ';
  if(s==='Extended strip matching')return 'วิเคราะห์การจับคู่แถบใหญ่';
  if(s==='Extended forcing net')return 'ผลร่วมจากสมมติฐานแบบหลายขั้น';
@@ -627,8 +644,9 @@ function drawHintGuides(board,n,info){
 function updateGuideKey(info,tip){const key=$('hintGuideKey');key.hidden=!info;if(!info){key.innerHTML='';return}
  const entries=[];
  if(info.rows.size||info.cols.size)entries.push(['rowKey',info.rows.size&&info.cols.size?tr('Related rows / columns','แถว / คอลัมน์ที่เกี่ยวข้อง'):info.rows.size?tr('Related row','แถวที่เกี่ยวข้อง'):tr('Related column','คอลัมน์ที่เกี่ยวข้อง')]);
+ if(info.regions.size)entries.push(['regionKey',tr('Related region','พื้นที่สีที่เกี่ยวข้อง')]);
  if(tip.target>=0)entries.push(tip.kind==='cat'?['catKey',tr('Place cat','วางแมว')]:['crossKey',tip.examining?tr('Compare','ช่องที่กำลังพิจารณา'):tr('Cross out','กากบาท')]);
- if(info.review){if(info.review.forced.length)entries.push(['sourceKey',tr('Forced position','ช่องที่ถูกบังคับ')]);if(info.review.failure.length)entries.push(['conflictKey',tr('Contradiction','จุดขัดแย้ง')]);if(info.review.checks.length)entries.push(['reviewKey',tr('Review cross','ตรวจสอบกากบาท')]);}else if(info.cells.size)entries.push(['sourceKey',tr('Reason / candidates','ช่องประกอบเหตุผล')]);
+ if(info.review){if(info.review.forced.length)entries.push(['sourceKey',tr('Forced position','ช่องที่ถูกบังคับ')]);if(info.review.failure.length)entries.push(['conflictKey',tr('Contradiction','จุดขัดแย้ง')]);if(info.review.checks.length)entries.push(['reviewKey',tr('Review cross','ตรวจสอบกากบาท')]);}else if(info.cells.size)entries.push(['sourceKey',tr('Double frame · candidates','กรอบคู่ · ช่องประกอบเหตุผล')]);
  key.innerHTML=entries.map(([c,label])=>'<span class="'+c+'"><i></i>'+label+'</span>').join('');key.hidden=!entries.length
 }
 function hintSentences(body){
@@ -649,6 +667,7 @@ function focusLabel(u,n,th){return u<n?(th?'แถว ':'row ')+(u+1):u<2*n?(th?
 function lessonPrompt(title,th){let p;
  if(title==='Only possible square')p=['Count the remaining candidates in each highlighted unit. What happens if only one remains?','นับตัวเลือกที่ยังไม่ถูกห้ามในกลุ่มที่เน้น ถ้าเหลือเพียงช่องเดียวจะสรุปอะไรได้?'];
  else if(title==='Elimination · confirmed cat')p=['Use the confirmed cat and the row, column, region or touching rule to identify blocked cells.','ใช้แมวที่ยืนยันแล้วกับกติกาแถว คอลัมน์ พื้นที่สี หรือการอยู่ติดกัน เพื่อหาช่องที่ต้องห้าม'];
+ else if(title==='Triple Intersection')p=['Check whether all live candidates of the highlighted row and column belong to the same region. Can they use different cats?','ตรวจว่าตัวเลือกทั้งหมดของแถวและคอลัมน์ที่เน้นอยู่ในพื้นที่สีเดียวกันหรือไม่ ทั้งสองแนวใช้แมวคนละตัวได้หรือเปล่า?'];
  else if(title==='Locked candidates')p=['Check whether every candidate in one unit lies inside another unit. What does that reserve?','ดูว่าตัวเลือกทั้งหมดของกลุ่มหนึ่งอยู่ในอีกกลุ่มหรือไม่ ถ้าใช่ กลุ่มปลายทางถูกจองอย่างไร?'];
  else if(title==='Common-peer elimination')p=['Consider every possible cat in a unit. Which outside cells conflict with all of those possibilities?','ลองทุกตำแหน่งที่แมวอาจอยู่ในกลุ่ม ช่องนอกกลุ่มใดขัดกับทุกตัวเลือก?'];
  else if(title.startsWith('Locked set'))p=['Compare the number of source units with the number of destination units that contain their candidates.','เปรียบเทียบจำนวนกลุ่มต้นทางกับจำนวนกลุ่มปลายทางที่ครอบคลุมตัวเลือกทั้งหมด'];
@@ -681,7 +700,7 @@ function refreshHint(){
  const p=currentHintPage();if(!p)return;
  const difficulty=techniqueStars(activeHint.title);$('hintTitle').textContent=p.stage==='focus'?tr('1 · Look here','1 · ชี้จุดสังเกต'):p.stage==='reason'?tr('3 · Think it through','3 · ลองหาเหตุผล'):translate(activeHint.title)+(difficulty?' · '+difficulty+'/6★':'');
  $('hintBody').textContent=p.text;
- $('hintStepCount').textContent=(p.index+1)+' / '+p.length;
+ $('hintStepCount').textContent=(p.index+1)+' / '+p.length;$('hintTitle').title=activeHint.target>=0?tr('25-point deduction counted for this hint','คำใบ้นี้นับหัก 25 คะแนน'):tr('Free diagnostic or suggestion','ทบทวนหรือข้อเสนอแนะฟรี');
  $('hintPrev').disabled=p.index===0;$('hintNext').disabled=p.index===p.length-1;
  $('hintPrev').hidden=$('hintNext').hidden=$('hintStepCount').hidden=p.length===1;
  $('hintPrev').setAttribute('aria-label',tr('Previous step','ขั้นก่อนหน้า'));
@@ -694,7 +713,7 @@ function updateLanguage(){
  for(const el of document.querySelectorAll('[data-en]'))el.textContent=el.dataset[lang];
  $('langBtn').textContent=lang==='en'?'TH':'EN';
  $('langBtn').setAttribute('aria-label',tr('Switch to Thai','เปลี่ยนเป็นภาษาอังกฤษ'));
- $('hintClose').setAttribute('aria-label',tr('Close hint','ปิดคำใบ้'));
+ $('hintClose').setAttribute('aria-label',tr('Close hint','ปิดคำใบ้'));$('hint').title=tr('A new deduction costs 25 points at level completion; review and paging are free.','คำใบ้ใหม่หัก 25 คะแนนเมื่อจบด่าน การทบทวนและเลื่อนขั้นไม่หักเพิ่ม');$('score').title=tr('Total best scores; hint penalties apply at level completion.','คะแนนดีที่สุดสะสม หักค่าคำใบ้เมื่อจบด่าน');
  $('msg').textContent=translate(lastMessage);refreshHint();
 }
 
@@ -724,7 +743,7 @@ $('music').onclick=()=>{if(music&&audioReady&&(!musicPlayer||musicPlayer.paused)
 $('sound').onclick=()=>{sound=!sound;if(sound)tone('mark');else resetSfx();render();save()};
 $('auto').onchange=e=>{auto=e.target.checked;lastTap=null;invalidateReview();render();save()};$('highContrast').onchange=e=>{highContrast=e.target.checked;lastTap=null;render();save()};$('regionNumbers').onchange=e=>{regionNumbers=e.target.checked;lastTap=null;render();save()};$('levelSelect').onclick=openModes;$('restart').onclick=()=>{cancelWinTimer();if(sandbox){resetTrial();return}if(cats.size||marks.size){show('Start over?','Your progress in this level will be reset.','Restart',()=>start(index))}else start(index)};
 $('undo').onclick=()=>{if(sandbox){if(trialHistory.length){lastTap=null;restoreTrial(trialHistory.pop());render()}return}if(!history.length||won||failed)return;lastTap=null;let h=history.pop();cats=new Set(h.cats);marks=new Set(h.marks);recentFocus=[];explicitRegion=null;invalidateReview();hinted=-1;msg('Last move undone.');render();save()};
-$('hint').onclick=()=>{if(sandbox||won||failed)return;const {n,b}=level(),key=hintStateKey()+'|'+explicitRegion;if(activeHint&&hintCache?.key===key)return;let tip;if(hintCache?.key===key)tip=hintCache.tip;else{const focus=focusForHint();tip=logicHint(n,b,cats,marks,auto,focus);if(tip.target<0&&!tip.review&&focus.length)tip=logicHint(n,b,cats,marks,auto);if(tip.target>=0){hints++;const related=[...new Set([...(tip.targets||[]),...(tip.context||[])])].slice(0,3);recentFocus=[...recentFocus,...related.filter(i=>!recentFocus.includes(i))].slice(0,6)}hintCache={key,tip};}lastTap=null;hinted=tip.target;hintKind=tip.kind;hintContext=new Set(tip.context);msg(tip.title+'.');activeHint=tip;hintPage=0;$('rulesPanel').hidden=false;$('hintPanel').hidden=false;$('msg').hidden=true;refreshHint();render();save()};
+$('hint').onclick=()=>{if(sandbox||won||failed)return;const {n,b}=level(),key=hintStateKey()+'|'+explicitRegion;if(activeHint&&hintCache?.key===key)return;let tip;if(hintCache?.key===key)tip=hintCache.tip;else{const focus=focusForHint();tip=logicHint(n,b,cats,marks,auto,focus,true);if(tip.target<0&&!tip.review&&focus.length)tip=logicHint(n,b,cats,marks,auto,null,true);if(tip.target>=0){hints++;const related=[...new Set([...(tip.targets||[]),...(tip.context||[])])].slice(0,3);recentFocus=[...recentFocus,...related.filter(i=>!recentFocus.includes(i))].slice(0,6)}hintCache={key,tip};}lastTap=null;hinted=tip.target;hintKind=tip.kind;hintContext=new Set(tip.context);msg(tip.title+'.');activeHint=tip;hintPage=0;$('rulesPanel').hidden=false;$('hintPanel').hidden=false;$('msg').hidden=true;refreshHint();render();save()};
 function invalidateReview(){if(activeHint)hideHint(false);hintCache=null}
 function hideHint(redraw=true){activeHint=null;hintPage=0;$('hintPanel').hidden=true;$('rulesPanel').hidden=false;$('msg').hidden=false;hinted=-1;hintKind='';hintContext.clear();if(redraw){lastTap=null;msg(sandbox?'TEST MODE · changes are temporary.':cats.size+' / '+level().n+' cats found!');render()}}
 $('hintClose').onclick=()=>hideHint();
