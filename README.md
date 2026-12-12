@@ -1,4 +1,4 @@
-# Finding MaFew 🐾
+# Finding maFew 🐾
 
 An original orange-cat logic puzzle inspired by one-star Star Battle. Built with vanilla HTML, CSS and JavaScript, no dependencies or backend.
 
