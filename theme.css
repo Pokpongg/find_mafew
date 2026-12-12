@@ -1,0 +1,42 @@
+/* Warm dark theme. Region palettes and proof target colors remain unchanged. */
+.themeSetting{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;flex-wrap:wrap}
+.themeSetting select{font:inherit;font-weight:650;color:inherit;background:#fffaf3;border:1px solid #e5d3be;border-radius:10px;padding:6px 9px;cursor:pointer;min-height:32px}
+.modePanel .themeSetting{margin:10px 0 5px}
+nav .themeSetting{margin-left:auto}
+@media screen{
+html[data-theme=dark]{color-scheme:dark;--night-bg:#211b19;--night-panel:#302622;--night-card:#382c27;--night-input:#44342d;--night-border:#665044;--night-text:#f3e6d8;--night-muted:#cbb5a3;--night-accent:#e7b17c;--night-good:#9fd39a;color:var(--night-text);background:var(--night-bg)}
+html[data-theme=dark] body{color:var(--night-text);background:var(--night-bg)}
+html[data-theme=dark] body:has(.boardSpace){background:radial-gradient(ellipse at top,#3b2d27,#211b19 75%)}
+html[data-theme=dark] .pill,html[data-theme=dark] .mode,html[data-theme=dark] .modeChoice,html[data-theme=dark] .gestureGuide>span,html[data-theme=dark] .themeSetting select,html[data-theme=dark] .levelJump input,html[data-theme=dark] .hintClose,html[data-theme=dark] button:not(.cell):not(.dot):not(.modeChoice):not(.levelTile):not(.mode):not(.pill):not(.hintClose),html[data-theme=dark] .maieDemo select{background:var(--night-input);border-color:var(--night-border);color:var(--night-text);box-shadow:none}
+html[data-theme=dark] .panel,html[data-theme=dark] .rules,html[data-theme=dark] .hintInline,html[data-theme=dark] section:not(.hintInline),html[data-theme=dark] .tech{background:var(--night-panel);border-color:var(--night-border);color:var(--night-text)}
+html[data-theme=dark] .modal{background:#0e0909b8}
+html[data-theme=dark] .panel{box-shadow:0 16px 60px #08050588}
+html[data-theme=dark] .mode.active,html[data-theme=dark] #sandboxBtn.active{background:#815c42;color:#fff6e9;border-color:#ba916d}
+html[data-theme=dark] .sub,html[data-theme=dark] .stat small,html[data-theme=dark] .msg,html[data-theme=dark] .footer,html[data-theme=dark] .panel p,html[data-theme=dark] .toggle,html[data-theme=dark] .gestureGuide,html[data-theme=dark] .levelSummary,html[data-theme=dark] .levelNote,html[data-theme=dark] .levelTile small,html[data-theme=dark] .modeChoice small,html[data-theme=dark] .modeProgress,html[data-theme=dark] .hintGuideKey,html[data-theme=dark] .hintBody,html[data-theme=dark] .hintBody .proofNote,html[data-theme=dark] .note,html[data-theme=dark] .eyebrow,html[data-theme=dark] footer,html[data-theme=dark] .coords,html[data-theme=dark] .example .sub{color:var(--night-muted)}
+html[data-theme=dark] .hintHead,html[data-theme=dark] .hintBody .proofCase,html[data-theme=dark] .gestureGuide b{color:var(--night-text)}
+html[data-theme=dark] a,html[data-theme=dark] .mathLink,html[data-theme=dark] .tier,html[data-theme=dark] .example summary{color:var(--night-accent)}
+html[data-theme=dark] .stars,html[data-theme=dark] .modeChoice .stars,html[data-theme=dark] .levelTile .levelStars{color:#efbb72}
+html[data-theme=dark] .levelTile{background:var(--night-card);border-color:var(--night-border);color:var(--night-text)}
+html[data-theme=dark] .levelTile.done{background:#304634;border-color:#587957}
+html[data-theme=dark] .levelTile .tick,html[data-theme=dark] .levelTile .levelBest{color:var(--night-good)}
+html[data-theme=dark] .levelTile.current{outline-color:#e9ad72}
+html[data-theme=dark] .board{background:#211b19;box-shadow:0 0 0 1px var(--night-border),0 5px 18px #08050566}
+html[data-theme=dark] .board.sandbox{background:#5d4631;box-shadow:0 0 0 2px #c79661}
+html[data-theme=dark] .dot.focusDot{outline-color:#f2d5b2}
+html[data-theme=dark] .dot{border-color:#f0e5d333}
+html[data-theme=dark] .adaptiveMetrics div,html[data-theme=dark] .maieSummary div,html[data-theme=dark] .eq,html[data-theme=dark] th,html[data-theme=dark] .maieFlow span,html[data-theme=dark] .maieCalc{background:var(--night-card);color:var(--night-text)}
+html[data-theme=dark] .adaptiveGraph,html[data-theme=dark] .maiePlot,html[data-theme=dark] .example,html[data-theme=dark] .maieDemo,html[data-theme=dark] .maieExample{background:var(--night-bg);border-color:var(--night-border)}
+html[data-theme=dark] .adaptiveGraph text,html[data-theme=dark] .maiePlot text{fill:var(--night-muted)}
+html[data-theme=dark] .adaptiveGraph path[stroke="#ddc9b3"],html[data-theme=dark] .maiePlot path[stroke="#ddc9b3"]{stroke:#6d5749}
+html[data-theme=dark] :is(.adaptiveGraph,.maiePlot) [stroke="#ac6035"]{stroke:#e4a16c}
+html[data-theme=dark] :is(.adaptiveGraph,.maiePlot) [stroke="#438b86"]{stroke:#7ac7bd}
+html[data-theme=dark] .adaptiveGraph [fill="#ac6035"]{fill:#e4a16c}
+html[data-theme=dark] .adaptiveGraph [fill="#438b86"]{fill:#7ac7bd}
+html[data-theme=dark] .adaptiveBar i,html[data-theme=dark] .maieBar i{background:#d29e6b}
+html[data-theme=dark] .adaptiveHeat,html[data-theme=dark] .maieHeat{outline:1px solid var(--night-border)}
+html[data-theme=dark] .resetDanger,html[data-theme=dark] .modeExtras .pill:last-child{color:#ffae9e!important;border-color:#985f54!important}
+html[data-theme=dark] .toc a,html[data-theme=dark] header,html[data-theme=dark] .tier,html[data-theme=dark] th,html[data-theme=dark] td{border-color:var(--night-border)}
+html[data-theme=dark] input[type=checkbox],html[data-theme=dark] input[type=range]{accent-color:#d29e6b}
+html[data-theme=dark] :is(button,select,summary,a):focus-visible{outline-color:#e9ad72}
+}
+@media print{.themeSetting{display:none}}
