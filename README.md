@@ -4,7 +4,7 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 
 ## Play
 - Open `index.html` in a browser, or enable GitHub Pages in Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
-- Expected Pages URL: https://pokpongg.github.io/find_mafew/ (once Pages is enabled and deployed).
+- Expected Pages URL: https://pokpongg.github.io/finding_mafew/ (once Pages is enabled and deployed).
 - One cat per row, column and colored region. Cats cannot touch, even diagonally.
 - Tap/click once to toggle an X, drag across cells to paint or erase marks, and double-tap/double-click a cell to place a cat. A drag is one undoable action. Desktop right-click also toggles marks; keyboard Space marks and Enter places a cat. Automatic blocked squares are optional.
 - Original felt-key background theme starts after the first interaction; music and sound effects have separate toggles. Auto-mark is optional and defaults off. All players have three fish.
@@ -23,7 +23,7 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - Only finished or failed Endless attempts update a local 21×21 joint Bayesian skill posterior (logic and board scale). MIRT-style logistic likelihood, grid state-space transition, and a high-quality-win threshold of 85% of maximum score.
 - EWMA performance/load proxies, an eight-attempt wave, Shannon entropy, expected information gain, novelty and load costs determine a multi-objective utility. A 20% Thompson-style exploration branch and entropy-adaptive softmax choose a requested size/star pair.
 - The worker attempts an exact size/tier match, then returns the closest verified candidate within bounded search or reports failure. No relaxation of uniqueness, novelty or the canonical rating solver. Actual board metadata, not requested metadata, are used for learning.
-- The game menu includes a local skill dashboard, marginal 90% credible intervals, posterior heatmap, difficulty history and last requested type probabilities. The bilingual handbook documents the actual formulas and includes a production-model simulation.
+- The game menu includes a local skill dashboard, marginal 90% credible intervals, posterior heatmap, difficulty history and last requested type probabilities. The bilingual handbook documents the actual formulas, input/output architecture, 13 numerical stage examples, a full worked comparison, a notation glossary and a production-model simulation.
 - Coefficients and rating features are design heuristics, not calibrated psychometric measurements; no backend or external AI API. The model and history are browser-local. Campaign and Surprise Me are unchanged.
 
 ## Campaign 2 — legacy progressive logic
@@ -34,7 +34,7 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - New save key `mafew-v2-campaign-r2` migrates campaign-2 progress except the changed final board; the original `mafew-v1` remains untouched and only its display/audio preferences migrate.
 
 ## Mathematical foundations
-- [English technical notes](https://pokpongg.github.io/find_mafew/math-en.html) · [ภาษาไทย](https://pokpongg.github.io/find_mafew/math-th.html)
+- [English technical notes](https://pokpongg.github.io/finding_mafew/math-en.html) · [ภาษาไทย](https://pokpongg.github.io/finding_mafew/math-th.html)
 - Includes Hall-type subsets, compatible configurations, mixed-unit exact cover, strip matching, forcing nets, nested contradiction, bounded search and per-technique star ratings. Both language documents include actual illustrated board states and deductions from the legacy and new campaigns.
 - Independent audit: 1,100 supplied boards, including all 600 new boards, with unique solutions, connected regions and distinct layouts. Run `node verify-puzzles.cjs`.
 - Legacy hint regression: 500/500 solved, 8,211 deductions, 13,230 target checks, zero mismatches. Run `node verify-hints.cjs`. Tests one path per board, not every possible player state.
