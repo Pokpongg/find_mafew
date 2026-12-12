@@ -59,7 +59,7 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
    legible on every region color, including red and green regions. */
 .board .cell.hintCross{outline:3px solid #cf202b;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
 .board .cell.hintCat{outline:3px solid #16743c;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffaf3}
-.board .cell.hintSource{box-shadow:inset 0 0 0 2px #fff9}
+.board .cell.hintSource{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #6b514db3}
 .board{position:relative;isolation:isolate}
 .hintGuides{position:absolute;inset:4px;display:grid;gap:clamp(2px,.65vw,4px);pointer-events:none;z-index:2;grid-auto-rows:minmax(0,1fr)}
 .hintGuide{pointer-events:none;min-width:0;min-height:0;border-radius:7px}
@@ -70,7 +70,7 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 .hintGuideKey span{display:inline-flex;align-items:center;gap:4px}
 .hintGuideKey i{width:11px;height:11px;border:2px solid;border-radius:2px;display:inline-block;flex:none}
 .hintGuideKey .rowKey i,.hintGuideKey .colKey i{border-color:#cf202b;border-width:1px}
-.hintGuideKey .crossKey i{border-color:#cf202b}.hintGuideKey .catKey i{border-color:#16743c}
+.hintGuideKey .crossKey i{border-color:#cf202b}.hintGuideKey .catKey i{border-color:#16743c}.hintGuideKey .sourceKey i{background:#a58d79;border-color:#fff;box-shadow:0 0 0 1px #927a66}
 @media(max-height:580px){.hintGuideKey{font-size:9px;gap:2px 6px}}
 
 .hintPanel{width:min(100%,450px);text-align:left;padding:20px;max-height:100%;overflow:auto;touch-action:pan-y}
@@ -79,10 +79,12 @@ header{min-width:0}.stats{gap:5px}.rules{padding:6px 4px}.rules b{font-size:17px
 .hintPanel .pill{display:block;margin:12px auto 0}
 
 .statusArea{min-width:0;min-height:0;width:100%}.statusArea [hidden]{display:none!important}
-.hintInline{display:flex;flex-direction:column;gap:4px;height:clamp(84px,17dvh,144px);min-height:0;overflow:hidden;border:1px solid #ddc6a9;border-radius:12px;padding:7px 10px;background:#fff9ef;text-align:left}
+.hintInline{display:flex;flex-direction:column;gap:3px;height:clamp(88px,14dvh,126px);min-height:0;overflow:hidden;border:1px solid #ddc6a9;border-radius:12px;padding:7px 10px;background:#fff9ef;text-align:left}
 .hintHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;line-height:1.2;font-size:12px;color:#49382e}.hintHead strong{min-width:0;overflow-wrap:anywhere}
 .hintClose{background:#eadac7;border-radius:7px;min-width:28px;min-height:26px;font-size:13px;font-weight:700;flex:none}
-.hintBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;white-space:pre-line;overflow-wrap:anywhere;font-size:12px;line-height:1.45;color:#795d49;padding-right:3px}
+.hintBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;white-space:pre-line;overflow-wrap:anywhere;font-size:12px;line-height:1.45;color:#795d49;padding-right:3px;scrollbar-width:thin;scrollbar-color:#bca78d transparent}
+@media(orientation:portrait){main:has(.hintInline:not([hidden])) .rules{padding:3px 4px}main:has(.hintInline:not([hidden])) .rules b{display:none}main:has(.hintInline:not([hidden])) .gestureGuide > span{padding:3px 8px}main:has(.hintInline:not([hidden])) .footer{display:none}main:has(.hintInline:not([hidden])){gap:4px}}
+.hintBody p{margin:0 0 4px}.hintBody p:last-child{margin-bottom:0}.hintBody .proofBullet{padding-left:10px;text-indent:-10px;margin-bottom:3px}.hintBody .proofCase{font-weight:700;color:#49382e;margin-top:5px}.hintBody .proofNote{color:#8a7464;font-size:.9em;margin-top:5px}
 html[lang=th] .gameOptions .toggle{font-size:10px}html[lang=th] .actions .pill{font-size:11px;padding:7px 8px}html[lang=th] .rules{font-size:10px}
 @media(max-height:580px) and (orientation:portrait){.hintInline{height:80px;padding:5px 8px}.hintBody{font-size:11px}}
 @media(orientation:landscape) and (max-height:600px){.statusArea{grid-column:2}.hintInline{height:clamp(66px,23dvh,112px);padding:5px 8px}.hintBody{font-size:11px}}
@@ -189,7 +191,36 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
  const countTh=a=>'ช่องกรอบแดง'+(a.length>1?'ทั้ง '+a.length+' ช่อง':'');
  const noMove=(title,body,context=[])=>result('review',-1,title,body,context);
  const listText=a=>a.map(at).join(', ');
- function reason(i,j){if(row(i)===row(j))return 'the same row';if(col(i)===col(j))return 'the same column';if(b[i]===b[j])return 'the same color region';return 'touches it (including diagonally)'}
+ // Partition the actual candidate conflicts rather than listing every possible rule.
+ function coordinateList(a){
+   const sorted=[...a].sort((i,j)=>i-j),runs=[];
+   for(const i of sorted){const last=runs.at(-1);if(last&&((row(i)===row(last.at(-1))&&i===last.at(-1)+1)||(col(i)===col(last.at(-1))&&i===last.at(-1)+n))&&(last.length===1||i-last.at(-1)===last[1]-last[0]))last.push(i);else runs.push([i])}
+   return runs.map(r=>r.length>2?at(r[0])+'–'+at(r.at(-1)):r.map(at).join(', ')).join(', ');
+ }
+ function commonPeerExplanation(g,targets){
+   const groupsByReason=new Map();
+   for(const i of targets){
+     const split=[[],[],[],[]];
+     for(const j of g.list){
+       // Prefer color, then touching, then row or column. Every candidate is assigned exactly one real conflict.
+       const k=b[i]===b[j]?0:Math.abs(row(i)-row(j))<=1&&Math.abs(col(i)-col(j))<=1?1:row(i)===row(j)?2:3;
+       split[k].push(j);
+     }
+     const sig=JSON.stringify(split);
+     if(!groupsByReason.has(sig))groupsByReason.set(sig,{targets:[],split});
+     groupsByReason.get(sig).targets.push(i);
+   }
+   const en=[g.name[0].toUpperCase()+g.name.slice(1)+' needs one cat in the white-framed squares.'],th=[unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบขาว'];
+   for(const {targets:ts,split} of groupsByReason.values()){
+     en.push('To exclude '+coordinateList(ts)+':');th.push('เหตุผลที่กากบาท '+coordinateList(ts)+' ได้:');
+     const rulesEn=['same '+colorNames[b[ts[0]]].toLowerCase()+' region','touching, including diagonally','same row','same column'];
+     const rulesTh=['พื้นที่สีเดียวกัน ('+thaiColors[b[ts[0]]]+')','อยู่ติดกัน (รวมแนวทแยง)','แถวเดียวกัน','คอลัมน์เดียวกัน'];
+     // Different target colors cannot share a nonempty same-region partition.
+     for(let k=0;k<4;k++){if(!split[k].length)continue;en.push('• '+coordinateList(split[k])+': '+rulesEn[k]+'.');th.push('• '+coordinateList(split[k])+': '+rulesTh[k]);}
+   }
+   en.push('Every possible cat position is covered, so cross out '+countText(targets)+'.');th.push('ไม่ว่าแมวจะอยู่ช่องใดในกรอบขาว กากบาท'+countTh(targets)+' ได้ทั้งหมด');
+   return {en:en.join('\n')+note,th:th.join('\n')+noteTh};
+ }
  // Exact-one propagation; each forced placement has a human-readable reason.
  function propagate(yes,no){
    const trace=[],y=new Set(yes),x=new Set(no);
@@ -245,8 +276,7 @@ function logicHint(n,b,confirmed,crosses,autoMark=false){
        'ตัวเลือกทั้งหมดใน'+unitTh(g)+' อยู่ใน'+unitTh(other)+' แมวของกลุ่มแรกจึงต้องอยู่ในกลุ่มหลัง ช่องอื่นของกลุ่มหลังมีแมวอีกไม่ได้ กากบาท'+countTh(targets)+' ได้เลย'+noteTh,g.list,[unit(g),unit(other)]);
    }
    const targets=candidates.filter(i=>!g.cells.includes(i)&&g.list.every(j=>peers[i].has(j)));
-   if(targets.length)return batch(targets,'Common-peer elimination',g.name+' needs one cat in the white-outlined candidates. Every red-outlined square conflicts with every one of those candidates (same row, column, color or touching). Cross out '+countText(targets)+'.'+note,
-     unitTh(g)+' ต้องมีแมวหนึ่งตัวในช่องกรอบขาว ทุกช่องกรอบแดงขัดกับตัวเลือกเหล่านี้ทุกช่อง (แถว คอลัมน์ สี หรืออยู่ติดกัน) ไม่ว่าแมวจะอยู่ช่องใด กากบาท'+countTh(targets)+' ได้เลย'+noteTh,g.list,[unit(g)]);
+   if(targets.length){const explanation=commonPeerExplanation(g,targets);return batch(targets,'Common-peer elimination',explanation.en,explanation.th,g.list,[unit(g)])}
  }
  const types=[opts.filter(g=>g.name.startsWith('row ')),opts.filter(g=>g.name.startsWith('column ')),opts.filter(g=>g.name.startsWith('region '))],keys=[row,col,i=>b[i]];
  for(let a=0;a<3;a++)for(let d=0;d<3;d++){if(a===d)continue;let gs=types[a];
@@ -326,9 +356,10 @@ function updateGuideKey(info,tip){const key=$('hintGuideKey');key.hidden=!info;i
  const entries=[];
  if(info.rows.size||info.cols.size)entries.push(['rowKey',info.rows.size&&info.cols.size?tr('Related rows / columns','แถว / คอลัมน์ที่เกี่ยวข้อง'):info.rows.size?tr('Related row','แถวที่เกี่ยวข้อง'):tr('Related column','คอลัมน์ที่เกี่ยวข้อง')]);
  if(tip.target>=0)entries.push(tip.kind==='cat'?['catKey',tr('Place cat','วางแมว')]:['crossKey',tr('Cross out','กากบาท')]);
+ if(info.cells.size)entries.push(['sourceKey',tr('Reason / candidates','ช่องประกอบเหตุผล')]);
  key.innerHTML=entries.map(([c,label])=>'<span class="'+c+'"><i></i>'+label+'</span>').join('');key.hidden=!entries.length
 }
-function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').textContent!==body)$('hintBody').textContent=body}
+function refreshHint(){if(!activeHint)return;const title=translate(activeHint.title),body=lang==='th'?(activeHint.bodyTh||thaiHintBody(activeHint.body)):activeHint.body;if($('hintTitle').textContent!==title)$('hintTitle').textContent=title;if($('hintBody').dataset.body!==body){const panel=$('hintBody');panel.dataset.body=body;panel.innerHTML='';for(const line of body.split('\n')){if(!line.trim())continue;const p=document.createElement('p');p.textContent=line;if(line.startsWith('• '))p.className='proofBullet';else if(line.startsWith('To exclude ')||line.startsWith('เหตุผลที่กากบาท '))p.className='proofCase';else if(line.startsWith('This assumes ')||line.startsWith('เหตุผลนี้อยู่บนสมมติฐาน'))p.className='proofNote';panel.append(p)}}}
 function updateLanguage(){
  document.documentElement.lang=lang;
  const aria={music:['Toggle music','เปิดหรือปิดเพลง'],sound:['Toggle sound effects','เปิดหรือปิดเสียงประกอบ'],levelSelect:['Select level','เลือกด่าน'],legend:['Color regions','พื้นที่สี'],board:['Puzzle board','กระดานเกม'],levelClose:['Close level selection','ปิดเมนูเลือกด่าน'],prevPage:['Previous page','หน้าก่อนหน้า'],nextPage:['Next page','หน้าถัดไป'],jumpInput:['Level number','หมายเลขด่าน'],regionNumbers:['Color vision aid: show region numbers','ตัวช่วยแยกสี: แสดงเลขประจำพื้นที่สี'],hintPanel:['Logical hint','คำใบ้เชิงตรรกะ'],levelModal:['Select level','เลือกด่าน']};for(const [id,words] of Object.entries(aria))$(id).setAttribute('aria-label',tr(...words));
