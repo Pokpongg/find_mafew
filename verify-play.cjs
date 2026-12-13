@@ -78,3 +78,48 @@ vm.runInContext(`
  assert.equal(index,first);assert.equal(playMode,'campaign');
 `,context);
 console.log('600 wins, progression, replay resume, save transfer, quota warning and resets passed.');
+// Simulate worker failures and cancellation, including late replies after a timeout.
+vm.runInContext(`
+ const jobs=new Map();
+ let serial=0,instance,reason;
+ Math.random=seededRandom(754);
+ setTimeout=fn=>{jobs.set(++serial,fn);return serial};
+ clearTimeout=id=>jobs.delete(id);
+ function drain(){
+   let budget=150;
+   while(jobs.size){
+     assert.ok(--budget>0);
+     const [id,fn]=jobs.entries().next().value;
+     jobs.delete(id);fn()
+   }
+ }
+ class BrokenWorker{
+   constructor(){if(reason==='offline')throw Error('unavailable');instance=this}
+   postMessage(){
+     if(reason==='empty')this.onmessage({data:{error:'budget'}});
+     if(reason==='error')this.onerror()
+   }
+   terminate(){this.stopped=true}
+ }
+ this.Worker=BrokenWorker;
+ const used=new Set(levels.map(solutionKey)),known=new Set(levels.map(b=>puzzleKey(b.n,b.b)));
+ reason='empty';newEndless();$('genCancel').onclick();drain();
+ assert.equal(index,first);assert.equal(levels.length,endlessStart);
+ for(let k=0;k<12;k++){
+   reason=['empty','timeout','offline','error'][k%4];
+   newEndless();drain();
+   assert.equal(index,endlessStart+k);
+   assert.equal(worker,null);
+   const b=level(),key=puzzleKey(b.n,b.b);
+   assert.ok(!used.has(solutionKey(b))&&!known.has(key));
+   assert.ok(uniquePuzzle(b.n,b.b,b.s));
+   assert.equal(ratePuzzle(b.n,b.b,b.s,logicHint,techniqueStars).d,b.d);
+   used.add(solutionKey(b));known.add(key);
+   instance.onmessage({data:{board:encodeBoard(levels[0])}});
+   assert.equal(level(),b);
+   b.s.forEach((c,r)=>place(r*b.n+c));
+   assert.ok(won);assert.equal(adaptive.t,k+1)
+ }
+ assert.equal(MaFewSave.validate(MaFewSave.wrap(stored()),fixedBoards,api,MAIE).index,index);
+`,context);
+console.log('Endless recovery, cancellation, stale messages and save validation passed.');

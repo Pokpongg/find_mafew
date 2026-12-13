@@ -1,4 +1,4 @@
-importScripts('generator.js');
+importScripts('generator.js?endless-v2');
 const colorNames=['Orange','Leaf green','Sky blue','Violet','Pink','Yellow','Teal','Coral red','Slate blue','Magenta','Olive','Gray'];
 const thaiColors=['ส้ม','เขียวใบไม้','ฟ้า','ม่วง','ชมพู','เหลือง','เขียวอมฟ้า','แดงปะการัง','น้ำเงิน','ม่วงแดง','เขียวมะกอก','เทา'];
 function localGroup(s){return s.replace(/row (\d+)/gi,'แถว $1').replace(/column (\d+)/gi,'คอลัมน์ $1').replace(/region (\d+) \(([^)]+)\)/gi,(_,n,c)=>'พื้นที่สี '+n+' ('+(thaiColors[colorNames.indexOf(c)]||c)+')')}
@@ -382,17 +382,19 @@ self.onmessage=e=>{
  };
  const accept=b=>{self.postMessage({board:encodeBoard(b),relaxed:!!target&&(b.n!==goal.n||b.d!==goal.d),freshAnswer:!used.has(solutionKey(b))})};
  for(let i=0;i<1400;i++){
-   let elapsed=Date.now()-start;if(elapsed>12000)break;
+   let elapsed=Date.now()-start;if(elapsed>4500)break;
    let n=goal.n;if(i%5===4)n=Math.max(5,Math.min(12,goal.n+(rng()<.5?-1:1)));
    // Small boards can exhaust every permutation. Widen the search instead of recycling a solution.
    if(target&&goal.n<=7&&i%7===6)n=8+rand(2);
    let a=null,kind=i%5;
-   if(goal.d<=2||kind===0){a=randomPuzzle(n,rng,goal.d>=2||rng()<.35)}
+   // Large random partitions rarely have a unique solution, even for low star targets.
+   // Grow from nearby verified puzzles in every tier, then re-solve and re-rate.
+   if(kind===0||(goal.d<=2&&n<=8&&kind!==2)){a=randomPuzzle(n,rng,goal.d>=2||rng()<.35)}
    else if(kind<=3){let q=p.filter(b=>b.n===n-1&&Math.abs(b.d-goal.d)<=2);if(!q.length)q=p.filter(b=>b.n<12&&Math.abs(b.d-goal.d)<=1);if(q.length)a=growPuzzle(pick(q),rng);else a=randomPuzzle(n,rng,true)}
    else {let q=p.filter(b=>b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>Math.abs(b.d-goal.d)<=1);if(q.length){const base=pick(q);if(rng()<.65){a=shrinkPuzzle(base,rng);if(a&&a.n<n)a=growPuzzle(a,rng)}else a=reseedPuzzle(base,rng)}}
    if(a&&!recent.has(solutionKey(a))&&!used.has(solutionKey(a))){let b=verifyCandidate(a,seen,logicHint,techniqueStars);if(consider(b)){accept(b);return}}
    if(i%25===0)self.postMessage({attempt:i+1});
-   if(best&&loss<.8&&elapsed>=3500)break;
+   if(best&&elapsed>=1800&&(loss<.8||elapsed>=3000))break;
  }
  if(best)accept(best);else self.postMessage({error:'No verified non-recent puzzle found within search budget.'})
 };

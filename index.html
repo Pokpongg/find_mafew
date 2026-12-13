@@ -887,7 +887,76 @@ function switchBoard(i,mode){
 }
 function randomPick(a){return a[Math.floor(Math.random()*a.length)]}
 function campaignIndices(){return [1,2,3,4,5,6].flatMap(tierIndices)}
-function generateFor(i,tier,mode){if(worker)return;const plan=mode==='endless'?MAIE.policy(adaptive,levels.filter(Boolean)):null;cancelWinTimer();$('modeModal').hidden=true;closeLevels();$('genModal').hidden=false;$('genCat').innerHTML=CAT;$('genTitle').textContent=tr('maFew is finding a new hiding place…','มะฟิวกำลังหาที่ซ่อนใหม่…');$('genStatus').textContent=plan?tr('Adaptive target: ','เป้าหมายปรับตามฝีมือ: ')+plan.target.n+'×'+plan.target.n+' · '+plan.target.d+'★':tr('Checking uniqueness and logic difficulty.','กำลังตรวจคำตอบเดียวและระดับตรรกะ');$('genCancel').textContent=tr('Cancel','ยกเลิก');let pool=levels.filter(Boolean);const existing=pool.map(b=>puzzleKey(b.n,b.b));const seed=Math.floor(Math.random()*4294967296)>>>0;try{worker=new Worker('puzzle-worker.js?unique-600-v1');const active=worker;active.onmessage=e=>{if(worker!==active)return;if(e.data.attempt){$('genStatus').textContent=tr('Screening candidates: ','ตรวจโจทย์: ')+e.data.attempt;return}active.terminate();worker=null;if(e.data.board){let b=decodeBoard(e.data.board);levels[i]=b;generated[i]=e.data.board;if(plan)adaptive=MAIE.recordPlan(adaptive,plan,b,i);$('genModal').hidden=true;switchBoard(i,mode)}else generationError()};active.onerror=()=>{if(worker===active){active.terminate();worker=null;generationError()}};active.postMessage({pool:pool.map(encodeBoard),existing,tier,seed,target:plan?.target||null,recentAnswers:[...new Set([...recentAnswers,answerKey(level())])]})}catch(e){worker=null;generationError()}}
+function generateFor(i,tier,mode){if(worker)return;const plan=mode==='endless'?MAIE.policy(adaptive,levels.filter(Boolean)):null;cancelWinTimer();$('modeModal').hidden=true;closeLevels();$('genModal').hidden=false;$('genCat').innerHTML=CAT;$('genTitle').textContent=tr('maFew is finding a new hiding place…','มะฟิวกำลังหาที่ซ่อนใหม่…');$('genStatus').textContent=plan?tr('Adaptive target: ','เป้าหมายปรับตามฝีมือ: ')+plan.target.n+'×'+plan.target.n+' · '+plan.target.d+'★':tr('Checking uniqueness and logic difficulty.','กำลังตรวจคำตอบเดียวและระดับตรรกะ');$('genCancel').textContent=tr('Cancel','ยกเลิก');
+ const pool=levels.filter(Boolean),existing=pool.map(b=>puzzleKey(b.n,b.b));
+ const seed=Math.floor(Math.random()*4294967296)>>>0;
+ const recentAnswersForRun=[...new Set([...recentAnswers,answerKey(level())])];
+ let engine=null,timer=null;
+ const run={terminate(){
+   clearTimeout(timer);
+   if(engine){engine.terminate();engine=null}
+ }};
+ worker=run;
+ function finishGeneration(raw){
+   if(worker!==run)return;
+   run.terminate();worker=null;
+   const b=decodeBoard(raw);
+   levels[i]=b;generated[i]=raw;
+   if(plan)adaptive=MAIE.recordPlan(adaptive,plan,b,i);
+   $('genModal').hidden=true;
+   switchBoard(i,mode)
+ }
+ function recover(){
+   if(worker!==run)return;
+   run.terminate();
+   $('genStatus').textContent=tr('Checking a new hiding place…','กำลังตรวจที่ซ่อนใหม่…');
+   const rng=seededRandom(seed^0x5a17),used=new Set([...pool.map(solutionKey),...recentAnswersForRun]);
+   const seen=new Set(existing),goal=plan?.target||{n:7,d:2};
+   // Keep local work small on mobile. Yield between candidates so Cancel still works.
+   const size=Math.min(9,Math.max(6,goal.n));
+   const bases=pool.filter(b=>b.n===size-1&&Math.abs(b.d-goal.d)<=1);
+   let attempts=0,closest=null;
+   function step(){
+     if(worker!==run)return;
+     attempts++;
+     let a;
+     if(attempts<=24){
+       a=bases.length&&attempts%2?growPuzzle(bases[Math.floor(rng()*bases.length)],rng):randomPuzzle(size,rng);
+     }else{
+       // Keep all but one cat in singleton regions. Non-touching holes leave a connected background.
+       // The normal verifier still checks connectivity, unique solution, novelty and actual rating.
+       const n=8+attempts%3;
+       a=randomPuzzle(n,rng);
+       a.b.fill(n-1);
+       for(let r=0;r<n-1;r++)a.b[r*n+a.s[r]]=r;
+     }
+     if(a&&!used.has(solutionKey(a))){
+       const b=verifyCandidate(a,seen,logicHint,techniqueStars);
+       if(b&&(!tier||tier===b.d)){
+         if(!closest||Math.abs(b.d-goal.d)<Math.abs(closest.d-goal.d))closest=b;
+         if(b.d===goal.d||attempts>=24)return finishGeneration(encodeBoard(closest))
+       }
+     }
+     if(attempts>=24&&closest)return finishGeneration(encodeBoard(closest));
+     if(attempts>=128){worker=null;generationError();return}
+     timer=setTimeout(step,0)
+   }
+   timer=setTimeout(step,0)
+ }
+ try{
+   engine=new Worker('puzzle-worker.js?endless-v2');
+   const active=engine;
+   active.onmessage=e=>{
+     if(worker!==run||engine!==active)return;
+     if(e.data.attempt){$('genStatus').textContent=tr('Screening candidates: ','ตรวจโจทย์: ')+e.data.attempt;return}
+     if(e.data.board)finishGeneration(e.data.board);
+     else recover()
+   };
+   active.onerror=active.onmessageerror=()=>{if(engine===active)recover()};
+   timer=setTimeout(recover,6500);
+   active.postMessage({pool:pool.map(encodeBoard),existing,tier,seed,target:plan?.target||null,recentAnswers:recentAnswersForRun})
+ }catch(e){recover()}
+}
 function generationError(){$('genStatus').textContent=tr('No verified board found within the search budget. Try again or choose another level.','ไม่พบโจทย์ที่ผ่านการตรวจในขอบเขตการค้นหา ลองใหม่หรือเลือกด่านอื่น');$('genCancel').textContent=tr('Back','กลับ')}
 $('genCancel').onclick=()=>{if(worker){worker.terminate();worker=null}$('genModal').hidden=true;openModes()};
 function go(i,mode='campaign'){if(!Number.isInteger(i)||i<0)return;if(levels[i])switchBoard(i,mode);else generateFor(i,tierOf(i),mode)}

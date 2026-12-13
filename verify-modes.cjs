@@ -49,3 +49,15 @@ for(let d=1;d<=6;d++){
  existing.push(k);pool.push(result.board);
  console.log('Endless target',d,'verified',a.n,a.d);
 }
+// Regression for low-star, large targets that previously exhausted the random search.
+for(const seed of [100,102,103,104,105]){
+ let result;
+ worker.postMessage=m=>{if(!m.attempt)result=m};
+ worker.onmessage({data:{pool,existing,tier:0,seed,target:{n:12,d:2,w:20}}});
+ assert.ok(result?.board,result?.error);
+ const a=g.decodeBoard(result.board),key=g.puzzleKey(a.n,a.b);
+ assert.ok(!pool.some(x=>x[2]===result.board[2])&&!existing.includes(key));
+ assert.ok(g.uniquePuzzle(a.n,a.b,a.s));
+ existing.push(key);pool.push(result.board);
+}
+console.log('Five large low-star regression seeds passed.');
