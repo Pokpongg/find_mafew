@@ -34,6 +34,14 @@ function growPuzzle(base,rng){
  for(let i of todo){if(b[i]>=0)continue;let ns=neighbors(n,i).map(j=>b[j]).filter(x=>x>=0);if(!ns.length)return null;b[i]=ns[rand(ns.length)]}
  return Array.from({length:n},(_,k)=>regionConnected(n,b,k)).every(Boolean)?{n,b,s}:null
 }
+
+function shrinkPuzzle(base,rng){
+ const n=base.n-1;if(n<5)return null;const sizes=Array(base.n).fill(0);for(const x of base.b)sizes[x]++;const eligible=base.s.map((c,r)=>r).filter(r=>sizes[base.b[r*base.n+base.s[r]]]===1);if(!eligible.length)return null;
+ const rr=eligible[Math.floor(rng()*eligible.length)],cc=base.s[rr],k=base.b[rr*base.n+cc],b=[],s=[];
+ for(let r=0;r<base.n;r++){if(r===rr)continue;const col=base.s[r];s.push(col-Number(col>cc));for(let c=0;c<base.n;c++){if(c===cc)continue;const a=base.b[r*base.n+c];if(a===k)return null;b.push(a-Number(a>k))}}
+ if(s.some((c,r)=>r&&Math.abs(c-s[r-1])<=1))return null;
+ return Array.from({length:n},(_,i)=>regionConnected(n,b,i)).every(Boolean)?{n,b,s}:null
+}
 function reseedPuzzle(base,rng){
  const {n}=base,b=base.b.slice(),rand=k=>Math.floor(rng()*k);
  for(let t=0,m=1+rand(8);t<m;t++){let i=rand(n*n),ns=neighbors(n,i),k=b[ns[rand(ns.length)]],old=b[i];if(k===old)continue;b[i]=k;if(!regionConnected(n,b,old))b[i]=old}
@@ -45,4 +53,4 @@ function verifyCandidate(a,seen,hint,stars){
 }
 
 function seededRandom(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
-if(typeof module!=='undefined')module.exports={decodeBoard,encodeBoard,puzzleKey,uniquePuzzle,regionConnected,ratePuzzle,mutatePuzzle,seededRandom,solutionKey,solveUnique,randomPuzzle,growPuzzle,reseedPuzzle,verifyCandidate};
+if(typeof module!=='undefined')module.exports={decodeBoard,encodeBoard,puzzleKey,uniquePuzzle,regionConnected,ratePuzzle,mutatePuzzle,seededRandom,solutionKey,solveUnique,randomPuzzle,growPuzzle,shrinkPuzzle,reseedPuzzle,verifyCandidate};
