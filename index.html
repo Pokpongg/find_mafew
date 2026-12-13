@@ -128,7 +128,7 @@ header>div:first-child{min-width:0}
 <div class="gestureGuide"><span><b><span data-en="Tap / drag" data-th="แตะ / ลาก">Tap / drag</span></b> ✕</span><span id="doubleGuide"><b>Double tap</b> 🐱</span></div>
 <div class="actions"><button id="undo" class="pill"><span data-en="↶ Undo" data-th="↶ ย้อนกลับ">↶ Undo</span></button><button id="hint" class="pill"><span data-en="💡 Hint −25" data-th="💡 คำใบ้ −25">💡 Hint −25</span></button><button id="boardStats" class="pill" hidden>📊 Stats</button><button id="nextLevelBtn" class="pill" hidden>Continue →</button><button id="restart" class="pill">↻ Restart</button><button id="sandboxBtn" class="pill">🧪 Sandbox</button></div>
 <div class="gameOptions"><label class="toggle"><input id="auto" type="checkbox"> <span data-en="Auto mark" data-th="กากบาทอัตโนมัติ">Auto mark</span></label><label class="toggle"><input id="highContrast" type="checkbox"> <span data-en="High contrast" data-th="สีเข้มชัด">High contrast</span></label><label class="toggle" title="Show region numbers to help distinguish colors"><input id="regionNumbers" type="checkbox" aria-label="Color vision aid: show region numbers"> <span data-en="Color vision aid" data-th="เลขช่วยแยกสี">Color vision aid</span></label></div>
-<div id="statusArea" class="statusArea"><div id="msg" class="msg" role="status" aria-live="polite">Find all the hidden orange cats!</div><section id="hintPanel" class="hintInline" hidden aria-label="Logical hint"><div class="hintHead"><strong id="hintTitle"></strong><div class="hintHeadActions"><button id="hintPrev" class="hintClose" aria-label="Previous step">‹</button><span id="hintStepCount"></span><button id="hintNext" class="hintClose" aria-label="Next step">›</button><button id="hintClose" class="hintClose" aria-label="Close hint">✕</button></div></div><div id="hintBody" class="hintBody" aria-live="polite"></div><div id="hintGuideKey" class="hintGuideKey" hidden></div><div id="hintSwipeNav" class="hintSwipeNav" hidden><div id="hintDots" class="hintDots"></div><span data-en="↔ Swipe to navigate" data-th="↔ ปัดเพื่อเปลี่ยนขั้น">↔ Swipe to navigate</span></div></section></div><div class="footer"><span data-en="maFew's little logic club · Made with ♥" data-th="ชมรมตรรกะของมะฟิว · ทำด้วย ♥">maFew's little logic club · Made with ♥</span></div>
+<div id="statusArea" class="statusArea"><div id="saveWarning" role="alert" hidden data-en="Changes aren't saved on this device. Use Export Save before closing." data-th="บันทึกลงเครื่องไม่ได้ กรุณาส่งออกเซฟก่อนปิดเกม"></div><div id="msg" class="msg" role="status" aria-live="polite">Find all the hidden orange cats!</div><section id="hintPanel" class="hintInline" hidden aria-label="Logical hint"><div class="hintHead"><strong id="hintTitle"></strong><div class="hintHeadActions"><button id="hintPrev" class="hintClose" aria-label="Previous step">‹</button><span id="hintStepCount"></span><button id="hintNext" class="hintClose" aria-label="Next step">›</button><button id="hintClose" class="hintClose" aria-label="Close hint">✕</button></div></div><div id="hintBody" class="hintBody" aria-live="polite"></div><div id="hintGuideKey" class="hintGuideKey" hidden></div><div id="hintSwipeNav" class="hintSwipeNav" hidden><div id="hintDots" class="hintDots"></div><span data-en="↔ Swipe to navigate" data-th="↔ ปัดเพื่อเปลี่ยนขั้น">↔ Swipe to navigate</span></div></section></div><div class="footer"><span data-en="maFew's little logic club · Made with ♥" data-th="ชมรมตรรกะของมะฟิว · ทำด้วย ♥">maFew's little logic club · Made with ♥</span></div>
 </main><div id="modeModal" class="modal" hidden><section class="panel modePanel" role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="levelHead"><h2 id="modeTitle"></h2><button id="modeClose" class="pill" aria-label="Close">✕</button></div><p id="modeSub"></p><div id="modeList" class="modeList"></div><div id="modeExtras" class="modeExtras"></div></section></div><div id="adaptiveModal" class="modal" hidden><section class="panel modePanel adaptivePanel" role="dialog" aria-modal="true" aria-labelledby="adaptiveTitle"><div class="levelHead"><h2 id="adaptiveTitle"></h2><button class="pill" id="adaptiveClose" aria-label="Close">✕</button></div><div id="adaptiveBody"></div><button class="pill resetDanger" id="resetEndless"></button></section></div><div id="genModal" class="modal" hidden><section class="panel" role="dialog" aria-modal="true"><div class="bigcat" id="genCat"></div><h2 id="genTitle"></h2><p id="genStatus" class="modeProgress" role="status"></p><button id="genCancel" class="pill"></button></section></div><div id="levelModal" class="modal" hidden><section class="panel levelPanel" role="dialog" aria-modal="true" aria-label="Select level"><div class="levelHead"><button id="modeBack" class="pill">‹</button><h2 id="tierHeading">Select Level</h2><button id="levelClose" class="pill" aria-label="Close level selection">✕</button></div><div class="levelSummary"><span id="levelRange"></span><span id="completedCount"></span></div><div id="levelGrid" class="levelGrid"></div><div class="levelNav"><button id="prevPage" class="pill" aria-label="Previous page">‹</button><span id="pageNumber"></span><button id="nextPage" class="pill" aria-label="Next page">›</button></div><div class="levelJump"><button id="currentPage" class="pill"><span data-en="Current level" data-th="ด่านปัจจุบัน">Current level</span></button><label><span data-en="Go to" data-th="ไปที่">Go to</span> <input id="jumpInput" type="number" min="1" max="500" inputmode="numeric" aria-label="Level number" placeholder="1–500"></label><button id="jumpBtn" class="pill"><span data-en="Go" data-th="ไป">Go</span></button></div><p class="levelNote" id="tierNote"></p><button id="resetTier" class="pill"></button></section></div><div id="modal" class="modal" hidden><div class="panel"><div id="mascot" class="bigcat"></div><h2 id="modalTitle"></h2><p id="modalText"></p><div class="resultActions"><button id="modalClose" class="pill"><span data-en="Back to board" data-th="กลับกระดาน">Back to board</span></button><button id="modalRetry" class="pill" hidden></button><button id="modalStats" class="pill" hidden></button><button id="modalPrimary" class="pill"></button></div></div></div>
 <input type="file" id="saveImport" accept=".json,application/json" hidden><script src="generator.js"></script><script src="adaptive.js"></script><script src="save-transfer.js"></script><script>
 "use strict";
@@ -234,7 +234,17 @@ function learnEndless(won){if(playMode!=='endless'||index<endlessStart)return;ad
 function roundScore(){return Math.max(0,level().n*100+lives*50-hints*25)}
 function currentState(){return {cats:[...cats],marks:[...marks],lives,hints,won,failed}}
 function saveSnapshot(){const state=currentState();return {campaignRevision:CAMPAIGN_REVISION,drawn:[...drawn],recentAnswers:recentAnswers.slice(),unlocked,index,best,completed:[...completed],sound,music,auto,highContrast,regionNumbers,lang,theme:MaFewTheme.get(),state,levelStates:{...levelStates,[index]:state},generated,playMode,tierOrder,adaptive}}
-function save(){try{const data=saveSnapshot();levelStates[index]=data.state;localStorage.setItem('mafew-v3',JSON.stringify(data))}catch(e){console.warn('maFew save failed',e)}}
+function save(){
+ const data=saveSnapshot();
+ levelStates[index]=data.state;
+ try{
+   localStorage.setItem('mafew-v3',JSON.stringify(data));
+   $('saveWarning').hidden=true;
+ }catch(e){
+   $('saveWarning').hidden=false;
+   console.warn('maFew save failed',e)
+ }
+}
 let pendingSfx=null;
 function ensureAudio(){try{if(document.hidden||!sound)return null;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx||ctx.state==='closed'){ctx=new A();const current=ctx;current.onstatechange=()=>{if(ctx===current&&current.state==='running'&&pendingSfx&&!document.hidden){let p=pendingSfx;pendingSfx=null;if(performance.now()-p.time<900)playTone(p.type,current)}}}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}catch(e){return null}}
 function resetSfx(){pendingSfx=null;const old=ctx;ctx=null;if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}}
@@ -839,7 +849,10 @@ document.addEventListener('pointerdown',e=>{if(!boardEl.contains(e.target))lastT
 function finish(){hideHint(false);won=true;learnEndless(true);let points=roundScore(),isRecord=!completed.has(index)||points>(Number(best[index])||0);if(isRecord)best[index]=points;completed.add(index);unlocked=Math.max(unlocked,Math.min(levels.length-1,index+1));tone('catWin');render(-1,true);save();const completedIndex=index;cancelWinTimer();winTimer=setTimeout(()=>{winTimer=null;if(index!==completedIndex||!won)return;show('All cats found!',(playMode==='surprise'?tr('Surprise complete · ','ผ่านด่านสุ่ม · '):tr('Level ','ด่าน ')+labelSlot(index)+tr(' complete · ',' ผ่านแล้ว · '))+points+tr(' points',' คะแนน')+(isRecord?tr(' · New best!',' · สถิติใหม่!'):tr(' · Best: ',' · สูงสุด: ')+(Number(best[index])||0)),tr('Next level','ด่านถัดไป'),nextBoard)},420)}
 function cancelWinTimer(){if(winTimer!==null){clearTimeout(winTimer);winTimer=null}}
 function show(title,body,label,action){const endlessLoss=failed&&playMode==='endless'&&title==='Out of fish!';$('modalRetry').hidden=!endlessLoss;$('modalRetry').textContent=tr('Try again','ลองอีกครั้ง');$('modalRetry').onclick=()=>{$('modal').hidden=true;start(index)};$('modalStats').hidden=!(playMode==='endless'&&((won&&title==='All cats found!')||endlessLoss));$('modalStats').textContent=tr('📊 View statistics','📊 ดูสถิติ');$('modalTitle').textContent=translate(title);$('modalText').textContent=translate(body);$('modalPrimary').textContent=translate(label);$('modalPrimary').onclick=()=>{$('modal').hidden=true;action()};$('modal').hidden=false}
-function start(i){if(!Number.isInteger(i)||i<0||i>=levels.length)return;recentFocus=[];explicitRegion=null;hintCache=null;hideHint(false);cancelWinTimer();clearSandbox();index=i;rememberAnswer();cats=new Set();marks=new Set();lives=maxLives;hints=0;history=[];won=false;failed=false;hinted=-1;bad=-1;lastTap=null;gesture=null;$('modal').hidden=true;msg('Find all '+level().n+' hidden orange cats!');render();save()}
+function start(i,resume=null){if(!Number.isInteger(i)||i<0||i>=levels.length)return;recentFocus=[];explicitRegion=null;hintCache=null;hideHint(false);cancelWinTimer();clearSandbox();index=i;rememberAnswer();cats=new Set();marks=new Set();lives=maxLives;hints=0;history=[];won=false;failed=false;hinted=-1;bad=-1;lastTap=null;gesture=null;$('modal').hidden=true;if(resume)restoreState(resume);
+ msg(resume?cats.size+' / '+level().n+' cats found!':'Find all '+level().n+' hidden orange cats!');
+ render();save()
+}
 $('modalClose').onclick=()=>{$('modal').hidden=true};
 $('music').onclick=()=>{if(music&&audioReady&&(!musicPlayer||musicPlayer.paused)){startMusic(true);return}music=!music;if(music){audioReady=true;startMusic(true)}else stopMusic();render();save()};
 $('sound').onclick=()=>{sound=!sound;if(sound)tone('mark');else resetSfx();render();save()};
@@ -853,7 +866,7 @@ $('hintPrev').onclick=()=>{if(!activeHint||hintPage<=0)return;hintPage--;lastTap
 $('hintNext').onclick=()=>{const p=currentHintPage();if(!p||p.index>=p.length-1)return;hintPage++;lastTap=null;render()};
 bindHintSwipe($('hintPanel'),dir=>{const p=currentHintPage();if(!p||p.index+dir<0||p.index+dir>=p.length)return false;hintPage+=dir;lastTap=null;render();return true});
 $('langBtn').onclick=()=>{lang=lang==='en'?'th':'en';lastTap=null;render();if(!$('levelModal').hidden)renderLevelPage();if(!$('modeModal').hidden)renderModes();save()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hintPanel').hidden&&$('levelModal').hidden&&$('modal').hidden&&!sandbox)hideHint()});
+
 function trialCross(i){return trialMarks.has(i)||(!trialErased.has(i)&&!ghosts.has(i)&&(marks.has(i)||(auto&&blocked(i))))}
 function setTrialCross(i,add){if(ghosts.has(i))return;if(add){trialMarks.add(i);trialErased.delete(i)}else{trialMarks.delete(i);trialErased.add(i)}}
 function trialSnapshot(){trialHistory.push({ghosts:[...ghosts],marks:[...trialMarks],erased:[...trialErased]});if(trialHistory.length>100)trialHistory.shift()}
@@ -863,13 +876,21 @@ function resetTrial(){ghosts.clear();trialMarks.clear();trialErased.clear();tria
 $('sandboxBtn').onclick=()=>{if(sandbox){clearSandbox();render();msg('Test discarded. Real board restored.')}else if(!won&&!failed){hideHint(false);sandbox=true;lastTap=null;gesture=null;render();msg('TEST MODE · try any hypothesis. Exit to discard.')}};
 
 function restoreState(a){if(!a||!Array.isArray(a.cats)||!Array.isArray(a.marks))return;cats=new Set(a.cats.filter(i=>Number.isInteger(i)&&i>=0&&i<level().n**2&&isAnswer(i)));marks=new Set(a.marks.filter(i=>Number.isInteger(i)&&i>=0&&i<level().n**2&&!cats.has(i)));lives=Math.max(0,Math.min(maxLives,Number(a.lives)||0));hints=Math.max(0,Number(a.hints)||0);won=cats.size===level().n;failed=!won&&lives===0;history=[]}
-function switchBoard(i,mode,replay=false){save();const cached=levelStates[i];playMode=mode;closeLevels();$('modeModal').hidden=true;start(i);if(!replay&&cached&&!cached.won&&!cached.failed){restoreState(cached);msg(cats.size+' / '+level().n+' cats found!');render();save()}}
+function switchBoard(i,mode){
+ // A best score can belong to an older attempt. Resume the latest live attempt in any mode.
+ const cached=i===index?currentState():levelStates[i];
+ levelStates[index]=currentState();
+ playMode=mode;
+ closeLevels();
+ $('modeModal').hidden=true;
+ start(i,cached&&!cached.won&&!cached.failed?cached:null)
+}
 function randomPick(a){return a[Math.floor(Math.random()*a.length)]}
 function campaignIndices(){return [1,2,3,4,5,6].flatMap(tierIndices)}
 function generateFor(i,tier,mode){if(worker)return;const plan=mode==='endless'?MAIE.policy(adaptive,levels.filter(Boolean)):null;cancelWinTimer();$('modeModal').hidden=true;closeLevels();$('genModal').hidden=false;$('genCat').innerHTML=CAT;$('genTitle').textContent=tr('maFew is finding a new hiding place…','มะฟิวกำลังหาที่ซ่อนใหม่…');$('genStatus').textContent=plan?tr('Adaptive target: ','เป้าหมายปรับตามฝีมือ: ')+plan.target.n+'×'+plan.target.n+' · '+plan.target.d+'★':tr('Checking uniqueness and logic difficulty.','กำลังตรวจคำตอบเดียวและระดับตรรกะ');$('genCancel').textContent=tr('Cancel','ยกเลิก');let pool=levels.filter(Boolean);const existing=pool.map(b=>puzzleKey(b.n,b.b));const seed=Math.floor(Math.random()*4294967296)>>>0;try{worker=new Worker('puzzle-worker.js?unique-600-v1');const active=worker;active.onmessage=e=>{if(worker!==active)return;if(e.data.attempt){$('genStatus').textContent=tr('Screening candidates: ','ตรวจโจทย์: ')+e.data.attempt;return}active.terminate();worker=null;if(e.data.board){let b=decodeBoard(e.data.board);levels[i]=b;generated[i]=e.data.board;if(plan)adaptive=MAIE.recordPlan(adaptive,plan,b,i);$('genModal').hidden=true;switchBoard(i,mode)}else generationError()};active.onerror=()=>{if(worker===active){active.terminate();worker=null;generationError()}};active.postMessage({pool:pool.map(encodeBoard),existing,tier,seed,target:plan?.target||null,recentAnswers:[...new Set([...recentAnswers,answerKey(level())])]})}catch(e){worker=null;generationError()}}
 function generationError(){$('genStatus').textContent=tr('No verified board found within the search budget. Try again or choose another level.','ไม่พบโจทย์ที่ผ่านการตรวจในขอบเขตการค้นหา ลองใหม่หรือเลือกด่านอื่น');$('genCancel').textContent=tr('Back','กลับ')}
 $('genCancel').onclick=()=>{if(worker){worker.terminate();worker=null}$('genModal').hidden=true;openModes()};
-function go(i,mode='campaign',replay=false){if(!Number.isInteger(i)||i<0)return;if(levels[i])switchBoard(i,mode,replay);else generateFor(i,tierOf(i),mode)}
+function go(i,mode='campaign'){if(!Number.isInteger(i)||i<0)return;if(levels[i])switchBoard(i,mode);else generateFor(i,tierOf(i),mode)}
 function surprise(){
  rememberAnswer();
  const all=campaignIndices(),unfinished=all.filter(i=>!completed.has(i));
@@ -881,7 +902,7 @@ function surprise(){
  const other=choices.filter(i=>i!==index);
  const chosen=randomPick(fresh.length?fresh:other.length?other:choices);
  drawn.add(chosen);
- go(chosen,'surprise',completed.has(chosen))
+ go(chosen,'surprise')
 }
 function newEndless(){let i=endlessStart;while(levels[i])i++;generateFor(i,0,'endless')}
 function pendingEndless(){return Object.keys(generated).map(Number).filter(i=>i>=endlessStart&&levels[i]&&levelStates[i]&&!levelStates[i].won&&!levelStates[i].failed).sort((a,b)=>b-a)[0]}
@@ -931,12 +952,12 @@ function discardEndless(){
 function resetEndless(){
  if(!confirm(tr('Reset all Endless boards, scores and learned skill? Campaign and settings stay.','ล้างกระดาน คะแนน สถิติ และฝีมือที่เรียนรู้ของ Endless ทั้งหมดหรือไม่? แคมเปญและการตั้งค่าจะยังอยู่')))return;
  const active=index>=endlessStart;discardEndless();
- if(active){const i=tierIndices(1).find(j=>!completed.has(j))??tierIndices(1)[0],cached=levelStates[i];playMode='campaign';start(i);if(cached){restoreState(cached);render();save()}}else{render();save()}
+ if(active){const i=tierIndices(1).find(j=>!completed.has(j))??tierIndices(1)[0],cached=levelStates[i];playMode='campaign';start(i,cached)}else{render();save()}
  openAdaptive()
 }
 function resetAllGame(){
  if(!confirm(tr('Reset all game progress, scores, generated boards and Endless intelligence? Language, audio and display settings stay.','ล้างความคืบหน้า คะแนน กระดานที่สร้าง และสถิติ Endless ทั้งเกมหรือไม่? ภาษา เสียง และการแสดงผลจะยังอยู่')))return;
- drawn.clear();discardEndless();for(const key of Object.keys(generated))delete generated[key];for(const key of Object.keys(levelStates))delete levelStates[key];best.length=0;completed.clear();
+ recentAnswers=[];drawn.clear();discardEndless();for(const key of Object.keys(generated))delete generated[key];for(const key of Object.keys(levelStates))delete levelStates[key];best.length=0;completed.clear();
  for(let i=0;i<endlessStart;i++)levels[i]=fixedBoards[i];
  unlocked=legacyCount;playMode='campaign';selectedTier=1;levelPage=0;$('jumpInput').value='';closeLevels();$('modeModal').hidden=true;$('adaptiveModal').hidden=true;start(tierIndices(1)[0]);
 }
@@ -964,7 +985,7 @@ MaFewTheme.bind($('themeSelect'),()=>save());
 function dismissOverlay(id){if(id==='genModal'){$('genCancel').onclick();$('modeModal').hidden=true}else if(id==='levelModal')closeLevels();else if(id==='adaptiveModal'&&adaptiveFromVictory)closeAdaptive();else $(id).hidden=true}
 const overlayIds=['genModal','adaptiveModal','modeModal','levelModal','modal'];
 for(const id of overlayIds){const el=$(id);let beganOutside=false;el.addEventListener('pointerdown',e=>{beganOutside=e.target===el});el.addEventListener('pointercancel',()=>{beganOutside=false});el.addEventListener('click',e=>{if(e.target===el&&beganOutside)dismissOverlay(id);beganOutside=false})}
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const id=overlayIds.find(id=>!$(id).hidden);if(id)dismissOverlay(id);else if(sandbox)$('sandboxBtn').onclick()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const id=overlayIds.find(id=>!$(id).hidden);if(id)dismissOverlay(id);else if(activeHint)hideHint();else if(sandbox)$('sandboxBtn').onclick()});
 if(saved.state&&Array.isArray(saved.state.cats)&&Array.isArray(saved.state.marks)){let a=saved.state;cats=new Set(a.cats.filter(i=>Number.isInteger(i)&&i>=0&&i<level().n**2&&isAnswer(i)));marks=new Set(a.marks.filter(i=>Number.isInteger(i)&&i>=0&&i<level().n**2&&!cats.has(i)));lives=Math.max(0,Math.min(maxLives,(Number(a.lives)||0)+(saved.gameMode==='expert'&&Number(a.lives)>0?2:0)));hints=Math.max(0,Number(a.hints)||0);won=cats.size===level().n;failed=!won&&lives===0}
 rememberAnswer();render();save();openModes();
 </script></body></html>

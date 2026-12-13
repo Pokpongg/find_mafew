@@ -41,6 +41,7 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - Independent audit: 1,100 supplied boards, including all 600 new boards, with unique solutions, connected regions and distinct layouts. Run `node verify-puzzles.cjs`.
 - Hint regression: 1,100/1,100 solved, 21,926 deductions, 37,479 target checks, zero mismatches. Run `node verify-hints.cjs`. Tests one path per board, not every possible player state.
 - Run `node verify-modes.cjs` for migration, Surprise cycles and six Endless generation requests.
+- Run `node verify-play.cjs` for all campaign transitions, replay saves, hint costs, Undo, Sandbox, Endless outcomes and resets with a simulated DOM. Run `node verify-hints.cjs --player` and `node verify-hints.cjs --player --manual` for focused hints with automatic marking on and off.
 
 ## Assets
 The game uses an original inline SVG orange-cat mascot and synthesized audio; no third-party game assets are included.
