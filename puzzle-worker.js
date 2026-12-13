@@ -367,22 +367,33 @@ function techniqueStars(title){
  return 0;
 }
 
+
 self.onmessage=e=>{
- const {pool,existing,tier,seed,target}=e.data,rng=seededRandom(seed),seen=new Set(existing),p=pool.map(decodeBoard);
+ const {pool,existing,tier,seed,target,recentAnswers=[]}=e.data,rng=seededRandom(seed),seen=new Set(existing),p=pool.map(decodeBoard),recent=new Set(recentAnswers),used=new Set(p.map(solutionKey));
  if(!p.length){self.postMessage({error:'Empty seed pool.'});return}
- if(!target){let q=tier?p.filter(x=>x.d===tier):p;if(!q.length)q=p;for(let i=0;i<800;i++){let b=mutatePuzzle(q[Math.floor(rng()*q.length)],rng,seen,logicHint,techniqueStars);if(b&&(!tier||b.d===tier)){self.postMessage({board:encodeBoard(b)});return}if(i%10===0)self.postMessage({attempt:i+1})}self.postMessage({error:'No verified board found within search budget.'});return}
- // First match size and stars; gradually relax the seed filter, retaining the closest verified board.
- const distance=b=>2*Math.abs(b.d-target.d)+.7*Math.abs(b.n-target.n)+.15*Math.abs(Math.log((b.w||b.n)/(target.w||target.n)));
- let closest=null,loss=Infinity,start=Date.now();
- for(let i=0;i<800;i++){
-   const elapsed=Date.now()-start;if(elapsed>12000)break;
-   const phase=i<60&&elapsed<4000?0:i<140&&elapsed<8000?1:2;
-   let q=p.filter(b=>phase===0?b.n===target.n&&Math.abs(b.d-target.d)<=1:phase===1?Math.abs(b.n-target.n)<=1&&Math.abs(b.d-target.d)<=2:true);
-   if(!q.length)q=p;
-   const b=mutatePuzzle(q[Math.floor(rng()*q.length)],rng,seen,logicHint,techniqueStars);
-   if(b){const z=distance(b);if(z<loss){closest=b;loss=z}if(b.n===target.n&&b.d===target.d){self.postMessage({board:encodeBoard(b),relaxed:false});return}}
-   if(i%10===0)self.postMessage({attempt:i+1});
-   if(closest&&phase===2&&(i>=180||elapsed>=9000))break;
+ const rand=k=>Math.floor(rng()*k),pick=a=>a[rand(a.length)],goal=target||{n:7,d:tier||2,w:14};
+ const distance=b=>2*Math.abs(b.d-goal.d)+.7*Math.abs(b.n-goal.n)+.15*Math.abs(Math.log((b.w||b.n)/(goal.w||goal.n)));
+ let best=null,loss=Infinity,start=Date.now(),freshCount=0;
+ const consider=b=>{
+   if(!b||recent.has(solutionKey(b))||(!target&&tier&&b.d!==tier))return false;
+   const fresh=!used.has(solutionKey(b));let z=distance(b)+(fresh?0:3.5);
+   if(z<loss){best=b;loss=z}
+   if(fresh)freshCount++;
+   return fresh&&(!target||b.n===goal.n&&b.d===goal.d)
+ };
+ const accept=b=>{self.postMessage({board:encodeBoard(b),relaxed:!!target&&(b.n!==goal.n||b.d!==goal.d),freshAnswer:!used.has(solutionKey(b))})};
+ for(let i=0;i<1400;i++){
+   let elapsed=Date.now()-start;if(elapsed>12000)break;
+   let n=goal.n;if(i%5===4)n=Math.max(5,Math.min(12,goal.n+(rng()<.5?-1:1)));
+   let a=null,kind=i%5;
+   if(goal.d<=2||kind===0){a=randomPuzzle(n,rng,goal.d>=2||rng()<.35)}
+   else if(kind<=3){let q=p.filter(b=>b.n===n-1&&Math.abs(b.d-goal.d)<=2);if(!q.length)q=p.filter(b=>b.n<12&&Math.abs(b.d-goal.d)<=1);if(q.length)a=growPuzzle(pick(q),rng);else a=randomPuzzle(n,rng,true)}
+   else {let q=p.filter(b=>b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>Math.abs(b.d-goal.d)<=1);if(q.length)a=reseedPuzzle(pick(q),rng)}
+   if(a&&!recent.has(solutionKey(a))&&!used.has(solutionKey(a))){let b=verifyCandidate(a,seen,logicHint,techniqueStars);if(consider(b)){accept(b);return}}
+   // Bounded fallback: a never-before-seen board may reuse an older answer, never a recent answer.
+   if(i%8===7&&elapsed>=2500){let q=p.filter(b=>!recent.has(solutionKey(b))&&b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>!recent.has(solutionKey(b))&&Math.abs(b.d-goal.d)<=1);if(q.length){let b=mutatePuzzle(pick(q),rng,seen,logicHint,techniqueStars);if(b&&Array.from({length:b.n},(_,k)=>regionConnected(b.n,b.b,k)).every(Boolean))consider(b)}}
+   if(i%25===0)self.postMessage({attempt:i+1});
+   if(best&&loss<.8&&freshCount&&elapsed>=3500)break;
  }
- if(closest)self.postMessage({board:encodeBoard(closest),relaxed:true});else self.postMessage({error:'No verified board found within search budget.'});
+ if(best)accept(best);else self.postMessage({error:'No verified non-recent puzzle found within search budget.'})
 };
