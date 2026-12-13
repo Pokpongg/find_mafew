@@ -373,27 +373,26 @@ self.onmessage=e=>{
  if(!p.length){self.postMessage({error:'Empty seed pool.'});return}
  const rand=k=>Math.floor(rng()*k),pick=a=>a[rand(a.length)],goal=target||{n:7,d:tier||2,w:14};
  const distance=b=>2*Math.abs(b.d-goal.d)+.7*Math.abs(b.n-goal.n)+.15*Math.abs(Math.log((b.w||b.n)/(goal.w||goal.n)));
- let best=null,loss=Infinity,start=Date.now(),freshCount=0;
+ let best=null,loss=Infinity,start=Date.now();
  const consider=b=>{
-   if(!b||recent.has(solutionKey(b))||(!target&&tier&&b.d!==tier))return false;
-   const fresh=!used.has(solutionKey(b));let z=distance(b)+(fresh?0:3.5);
+   if(!b||used.has(solutionKey(b))||recent.has(solutionKey(b))||(!target&&tier&&b.d!==tier))return false;
+   const z=distance(b);
    if(z<loss){best=b;loss=z}
-   if(fresh)freshCount++;
-   return fresh&&(!target||b.n===goal.n&&b.d===goal.d)
+   return (!target||b.n===goal.n&&b.d===goal.d)
  };
  const accept=b=>{self.postMessage({board:encodeBoard(b),relaxed:!!target&&(b.n!==goal.n||b.d!==goal.d),freshAnswer:!used.has(solutionKey(b))})};
  for(let i=0;i<1400;i++){
    let elapsed=Date.now()-start;if(elapsed>12000)break;
    let n=goal.n;if(i%5===4)n=Math.max(5,Math.min(12,goal.n+(rng()<.5?-1:1)));
+   // Small boards can exhaust every permutation. Widen the search instead of recycling a solution.
+   if(target&&goal.n<=7&&i%7===6)n=8+rand(2);
    let a=null,kind=i%5;
    if(goal.d<=2||kind===0){a=randomPuzzle(n,rng,goal.d>=2||rng()<.35)}
    else if(kind<=3){let q=p.filter(b=>b.n===n-1&&Math.abs(b.d-goal.d)<=2);if(!q.length)q=p.filter(b=>b.n<12&&Math.abs(b.d-goal.d)<=1);if(q.length)a=growPuzzle(pick(q),rng);else a=randomPuzzle(n,rng,true)}
    else {let q=p.filter(b=>b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>Math.abs(b.d-goal.d)<=1);if(q.length){const base=pick(q);if(rng()<.65){a=shrinkPuzzle(base,rng);if(a&&a.n<n)a=growPuzzle(a,rng)}else a=reseedPuzzle(base,rng)}}
    if(a&&!recent.has(solutionKey(a))&&!used.has(solutionKey(a))){let b=verifyCandidate(a,seen,logicHint,techniqueStars);if(consider(b)){accept(b);return}}
-   // Bounded fallback: a never-before-seen board may reuse an older answer, never a recent answer.
-   if(i%8===7&&elapsed>=2500){let q=p.filter(b=>!recent.has(solutionKey(b))&&b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>!recent.has(solutionKey(b))&&Math.abs(b.d-goal.d)<=1);if(q.length){let b=mutatePuzzle(pick(q),rng,seen,logicHint,techniqueStars);if(b&&Array.from({length:b.n},(_,k)=>regionConnected(b.n,b.b,k)).every(Boolean))consider(b)}}
    if(i%25===0)self.postMessage({attempt:i+1});
-   if(best&&loss<.8&&freshCount&&elapsed>=3500)break;
+   if(best&&loss<.8&&elapsed>=3500)break;
  }
  if(best)accept(best);else self.postMessage({error:'No verified non-recent puzzle found within search budget.'})
 };

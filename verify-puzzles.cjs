@@ -6,6 +6,12 @@ const source = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const base = JSON.parse(source.match(/const levels=(\[[^\n]*\]);/)[1]);
 const extra = JSON.parse(source.match(/const extraLevels=(\[[^\n]*\]);/)[1]);
 const campaign = JSON.parse(source.match(/const campaignSeed=(\[[^\n]*\]);/)[1]);
+const assert = require('node:assert/strict');
+assert.deepEqual(campaign, JSON.parse(fs.readFileSync(path.join(__dirname,'campaign-v3.json'),'utf8')));
+assert.equal(campaign.length,600);
+for(let d=1;d<=6;d++)assert.equal(campaign.filter(x=>x[3]===d).length,100);
+const campaignAnswers = new Set(campaign.map(x=>x[2])).size;
+assert.equal(campaignAnswers,600,'Repeated cat positions across campaign tiers');
 const boards = base.concat(extra.concat(campaign).map(([n,b,s]) => ({
   n, b: Array.from(b,c=>parseInt(c,16)), s: Array.from(s,c=>parseInt(c,16))
 })));
@@ -62,5 +68,5 @@ for(const {n,b,s} of boards){
   if(canonical.has(key))duplicate++;
   canonical.add(key);
 }
-console.log(JSON.stringify({count:boards.length,hist,unique,valid,connected,distinct:canonical.size,duplicate,nodes,maxNodes},null,2));
+console.log(JSON.stringify({count:boards.length,campaignAnswers,hist,unique,valid,connected,distinct:canonical.size,duplicate,nodes,maxNodes},null,2));
 if(boards.length!==unique||unique!==valid||connected!==boards.length||duplicate)process.exitCode=1;
