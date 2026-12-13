@@ -28,10 +28,10 @@ html[data-theme=dark] .adaptiveMetrics div,html[data-theme=dark] .maieSummary di
 html[data-theme=dark] .adaptiveGraph,html[data-theme=dark] .maiePlot,html[data-theme=dark] .example,html[data-theme=dark] .maieDemo,html[data-theme=dark] .maieExample{background:var(--night-bg);border-color:var(--night-border)}
 html[data-theme=dark] .adaptiveGraph text,html[data-theme=dark] .maiePlot text{fill:var(--night-muted)}
 html[data-theme=dark] .adaptiveGraph path[stroke="#ddc9b3"],html[data-theme=dark] .maiePlot path[stroke="#ddc9b3"]{stroke:#6d5749}
-html[data-theme=dark] :is(.adaptiveGraph,.maiePlot) [stroke="#ac6035"]{stroke:#e4a16c}
-html[data-theme=dark] :is(.adaptiveGraph,.maiePlot) [stroke="#438b86"]{stroke:#7ac7bd}
+html[data-theme=dark] :is(.adaptiveGraph,.maiePlot,.chartLegend) [stroke="#ac6035"]{stroke:#e4a16c}
+html[data-theme=dark] :is(.adaptiveGraph,.maiePlot,.chartLegend) [stroke="#438b86"]{stroke:#7ac7bd}
 html[data-theme=dark] .adaptiveGraph [fill="#ac6035"]{fill:#e4a16c}
-html[data-theme=dark] .adaptiveGraph [fill="#438b86"]{fill:#7ac7bd}
+html[data-theme=dark] :is(.adaptiveGraph,.chartLegend) [fill="#438b86"]{fill:#7ac7bd}
 html[data-theme=dark] .adaptiveBar i,html[data-theme=dark] .maieBar i{background:#d29e6b}
 html[data-theme=dark] .adaptiveHeat,html[data-theme=dark] .maieHeat{outline:1px solid var(--night-border)}
 html[data-theme=dark] .resetDanger,html[data-theme=dark] .modeExtras .pill:last-child{color:#ffae9e!important;border-color:#985f54!important}
@@ -40,3 +40,7 @@ html[data-theme=dark] input[type=checkbox],html[data-theme=dark] input[type=rang
 html[data-theme=dark] :is(button,select,summary,a):focus-visible{outline-color:#e9ad72}
 }
 @media print{.themeSetting{display:none}}
+
+.chartLegend{display:flex;flex-wrap:wrap;gap:.35em 1em}
+.chartLegend>span{display:inline-flex;align-items:baseline;gap:.35em;min-width:0}
+.chartLegend svg{flex:none;width:1.25em;height:.625em}
