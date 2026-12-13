@@ -44,3 +44,6 @@ html[data-theme=dark] :is(button,select,summary,a):focus-visible{outline-color:#
 .chartLegend{display:flex;flex-wrap:wrap;gap:.35em 1em}
 .chartLegend>span{display:inline-flex;align-items:baseline;gap:.35em;min-width:0}
 .chartLegend svg{flex:none;width:1.25em;height:.625em}
+
+.adaptiveColorKey{display:flex;align-items:center;justify-content:center;gap:6px;margin:9px 0;font-size:11px;line-height:1.4}
+.adaptiveColorKey i{flex:1 1 65px;max-width:98px;min-width:28px;height:10px;border-radius:4px;outline:1px solid #96847780}

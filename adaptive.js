@@ -25,6 +25,22 @@ function policy(s,pool,rng=Math.random){const p=predict(s.p),uncertainty=entropy
  const recent=s.history.slice(-3),rows=items.map(b=>{const q=probs(b),pred=dot(p,q),ig=Math.max(0,h(pred)-dot(p,q.map(h))),match=draw===null?pred:q[draw],div=1-recent.filter(x=>x.n===b.n&&x.d===b.d).length/Math.max(1,recent.length),cost=s.load*(.6*(b.n-5)/7+.4*(b.d-1)/5),u=-4*(match-target)**2+.8*ig+.16*div-.45*cost;return {...b,pred,ig,u}});
  const peak=Math.max(...rows.map(x=>x.u)),weights=rows.map(x=>Math.exp((x.u-peak)/tau)),z=sum(weights);rows.forEach((x,i)=>x.prob=weights[i]/z);const chosen=rows[sample(rows.map(x=>x.prob),rng)];return {target:{n:chosen.n,d:chosen.d,w:chosen.w},pred:chosen.pred,q:target,tau,explore,uncertainty,rows}}
 function recordPlan(s,plan,actual,boardId){return {...s,plans:{...s.plans,[boardId]:plan.target},last:{target:plan.target,actual:{n:actual.n,d:actual.d,w:actual.w},q:plan.q,pred:plan.pred,tau:plan.tau,explore:plan.explore,uncertainty:plan.uncertainty,rows:plan.rows}}}
-root.MAIE={N,grid,fresh,restore,predict,item,probs,entropy,stats,observe,policy,recordPlan};
+// Shared by the dashboard and both handbook simulations.
+const navy=[25,43,73],gold=[245,218,131];
+function heatColor(t){
+ return 'rgb('+navy.map((v,k)=>Math.round(v+(gold[k]-v)*t)).join(',')+')'
+}
+function heatKey(tr){
+ return '<div class="adaptiveColorKey"><span>'+tr('Less likely','เป็นไปได้น้อย')+'</span><i aria-hidden="true" style="background:linear-gradient(90deg,'+heatColor(0)+','+heatColor(1)+')"></i><span>'+tr('More likely','เป็นไปได้มาก')+'</span></div>'
+}
+function drawHeat(canvas,p){
+ const c=canvas.getContext('2d'),peak=Math.max(...p);
+ if(!c||!peak)return;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+   c.fillStyle=heatColor(Math.sqrt(p[i*N+j]/peak));
+   c.fillRect(j,N-1-i,1,1)
+ }
+}
+root.MAIE={drawHeat,heatKey,N,grid,fresh,restore,predict,item,probs,entropy,stats,observe,policy,recordPlan};
 if(typeof module!=='undefined')module.exports=root.MAIE;
 })(typeof globalThis!=='undefined'?globalThis:this);

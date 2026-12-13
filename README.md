@@ -20,6 +20,8 @@ An original orange-cat logic puzzle inspired by one-star Star Battle. Built with
 - Ratings remain the maximum technique on a deterministic hint path, not proven minimum difficulty or calibrated human difficulty. Higher tiers have larger boards more often.
 
 ## Endless — maFew Adaptive Intelligence Engine (MAIE)
+- Skill profile uses the same navy (#192B49) to gold (#F5DA83) scale in the game and both handbook demos. Color interpolates by √(p / max p) within each 21×21 grid. Gold marks the most probable combination on that chart. Read logic skill vertically and board handling horizontally. Before the first outcome, the chart shows the prior.
+- The handbook simulator uses the 600 campaign boards (33 distinct size and star combinations before policy filters). The live game also includes legacy and generated boards.
 - Only finished or failed Endless attempts update a local 21×21 joint Bayesian skill posterior (logic and board scale). MIRT-style logistic likelihood, grid state-space transition, and a high-quality-win threshold of 85% of maximum score.
 - EWMA performance/load proxies, an eight-attempt wave, Shannon entropy, expected information gain, novelty and load costs determine a multi-objective utility. A 20% Thompson-style exploration branch and entropy-adaptive softmax choose a requested size/star pair.
 - After consecutive losses the target success chance increases, Thompson exploration is disabled, and the eligible pool is restricted toward lower stars and/or smaller sizes when possible. Generation fallback still prevents a guarantee about the actual next board.
