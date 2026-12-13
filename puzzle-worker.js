@@ -388,7 +388,7 @@ self.onmessage=e=>{
    let a=null,kind=i%5;
    if(goal.d<=2||kind===0){a=randomPuzzle(n,rng,goal.d>=2||rng()<.35)}
    else if(kind<=3){let q=p.filter(b=>b.n===n-1&&Math.abs(b.d-goal.d)<=2);if(!q.length)q=p.filter(b=>b.n<12&&Math.abs(b.d-goal.d)<=1);if(q.length)a=growPuzzle(pick(q),rng);else a=randomPuzzle(n,rng,true)}
-   else {let q=p.filter(b=>b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>Math.abs(b.d-goal.d)<=1);if(q.length)a=reseedPuzzle(pick(q),rng)}
+   else {let q=p.filter(b=>b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>Math.abs(b.d-goal.d)<=1);if(q.length){const base=pick(q);if(rng()<.65){a=shrinkPuzzle(base,rng);if(a&&a.n<n)a=growPuzzle(a,rng)}else a=reseedPuzzle(base,rng)}}
    if(a&&!recent.has(solutionKey(a))&&!used.has(solutionKey(a))){let b=verifyCandidate(a,seen,logicHint,techniqueStars);if(consider(b)){accept(b);return}}
    // Bounded fallback: a never-before-seen board may reuse an older answer, never a recent answer.
    if(i%8===7&&elapsed>=2500){let q=p.filter(b=>!recent.has(solutionKey(b))&&b.n===n&&Math.abs(b.d-goal.d)<=1);if(!q.length)q=p.filter(b=>!recent.has(solutionKey(b))&&Math.abs(b.d-goal.d)<=1);if(q.length){let b=mutatePuzzle(pick(q),rng,seen,logicHint,techniqueStars);if(b&&Array.from({length:b.n},(_,k)=>regionConnected(b.n,b.b,k)).every(Boolean))consider(b)}}
