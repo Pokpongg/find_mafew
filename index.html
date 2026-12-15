@@ -247,16 +247,32 @@ function save(){
 }
 // iOS may suspend or interrupt Web Audio when the page is backgrounded.
 // Recreate only on trusted input, not on visibilitychange/pageshow.
-let pendingSfx=null,sfxResumeAt=null;
+let pendingSfx=null,sfxResumeAt=null,sfxWallAt=null,sfxClockAt=null;
+const SFX_IDLE_RESET_MS=5*60*1000,SFX_CLOCK_CHECK_MS=1200;
+function sfxClockHealthy(a){
+ if(a.state!=='running')return true;
+ const now=Date.now(),clock=a.currentTime;
+ if(!Number.isFinite(clock))return false;
+ if(sfxWallAt===null||sfxClockAt===null||now<sfxWallAt){sfxWallAt=now;sfxClockAt=clock;return true}
+ const elapsed=now-sfxWallAt;
+ // Some iOS interruptions leave state=running while the audio clock stops.
+ if(elapsed>=SFX_IDLE_RESET_MS)return false;
+ if(elapsed>=SFX_CLOCK_CHECK_MS){
+  if(clock-sfxClockAt<.01)return false;
+  sfxWallAt=now;sfxClockAt=clock;
+ }
+ return true;
+}
 function flushSfx(a){
  if(a!==ctx||a.state!=='running'||!sound||document.hidden)return;
  sfxResumeAt=null;
+ if(sfxWallAt===null){sfxWallAt=Date.now();sfxClockAt=a.currentTime}
  const p=pendingSfx;pendingSfx=null;
  if(p&&performance.now()-p.time<1200)playTone(p.type,a);
 }
 function resetSfx(keepPending=false){
  if(!keepPending)pendingSfx=null;
- sfxResumeAt=null;
+ sfxResumeAt=null;sfxWallAt=null;sfxClockAt=null;
  const old=ctx;ctx=null;
  if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}
 }
@@ -264,7 +280,7 @@ function ensureAudio(fromGesture=false){
  try{
   if(document.hidden||!sound)return null;
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
-  if(ctx&&ctx.state==='closed')resetSfx(true);
+  if(ctx&&(ctx.state==='closed'||!sfxClockHealthy(ctx)))resetSfx(true);
   // A resume promise can stay pending indefinitely after an iOS interruption.
   // Replace that context on a later gesture; keep the fresh effect queued.
   if(fromGesture&&ctx&&ctx.state!=='running'&&sfxResumeAt!==null&&performance.now()-sfxResumeAt>350)resetSfx(true);
@@ -334,12 +350,37 @@ const meowRates=[.91,.98,1.05,1.13,1.21];let meowBuffer=null,meowPeak=1,meowLoad
 function prepareMeow(a){
  if(!a||meowBuffer||meowLoading||Date.now()<meowRetryAt||!sound||document.hidden)return;
  meowLoading=true;
- (async()=>{for(const url of MEOW_URLS){try{const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'force-cache'});if(!res.ok)continue;const data=await res.arrayBuffer();const decoder=ctx;if(!decoder||decoder.state==='closed')break;const buffer=await decoder.decodeAudioData(data);if(!buffer.duration||buffer.duration>3)continue;let peak=0;for(let i=0;i<buffer.numberOfChannels;i++){const channel=buffer.getChannelData(i);for(const value of channel)peak=Math.max(peak,Math.abs(value))}if(peak<.0001)continue;meowBuffer=buffer;meowPeak=peak;break}catch(e){}}})().finally(()=>{meowLoading=false;if(!meowBuffer)meowRetryAt=Date.now()+60000});
+ const controller=new AbortController();
+ let timer;
+ const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null)},12000)});
+ const load=(async()=>{
+  for(const url of MEOW_URLS){
+   if(controller.signal.aborted)return null;
+   try{
+    const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'force-cache',signal:controller.signal});
+    if(!res.ok)continue;
+    const data=await res.arrayBuffer(),decoder=ctx;
+    if(controller.signal.aborted||!decoder||decoder.state==='closed')return null;
+    const buffer=await decoder.decodeAudioData(data);
+    if(controller.signal.aborted)return null;
+    if(!buffer.duration||buffer.duration>3)continue;
+    let peak=0;for(let i=0;i<buffer.numberOfChannels;i++){for(const value of buffer.getChannelData(i))peak=Math.max(peak,Math.abs(value))}
+    if(peak>=.0001)return {buffer,peak};
+   }catch(e){}
+  }
+  return null;
+ })();
+ Promise.race([load,timeout]).then(result=>{
+  if(result){meowBuffer=result.buffer;meowPeak=result.peak}
+ }).catch(()=>{}).finally(()=>{
+  clearTimeout(timer);meowLoading=false;
+  if(!meowBuffer)meowRetryAt=Date.now()+60000;
+ });
 }
 function nextMeowRate(){let k=Math.floor(Math.random()*(meowRates.length-1));if(lastMeow>=0&&k>=lastMeow)k++;else if(lastMeow<0)k=Math.floor(Math.random()*meowRates.length);lastMeow=k;return meowRates[k]}
 function catMeow(t,a,voiceRate=null,volume=1){
  const rate=voiceRate??nextMeowRate();
- if(meowBuffer){const src=a.createBufferSource(),g=a.createGain(),duration=Math.min(.9,meowBuffer.duration/rate);src.buffer=meowBuffer;src.playbackRate.value=rate;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime((Math.min(.32,.12/meowPeak)*volume),t+.025);g.gain.setValueAtTime((Math.min(.32,.12/meowPeak)*volume),t+Math.max(.03,duration-.055));g.gain.linearRampToValueAtTime(.0001,t+duration);src.connect(g);g.connect(a.destination);src.start(t);src.stop(t+duration);return duration}
+ if(meowBuffer){try{const src=a.createBufferSource(),g=a.createGain(),duration=Math.min(.9,meowBuffer.duration/rate);src.buffer=meowBuffer;src.playbackRate.value=rate;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime((Math.min(.32,.12/meowPeak)*volume),t+.025);g.gain.setValueAtTime((Math.min(.32,.12/meowPeak)*volume),t+Math.max(.03,duration-.055));g.gain.linearRampToValueAtTime(.0001,t+duration);src.connect(g);g.connect(a.destination);src.start(t);src.stop(t+duration);return duration}catch(e){/* Fall back to the synthesized meow if sample playback fails. */}}
  prepareMeow(a);
  // A small harmonic, formant-filtered "myaow" rather than a pure electronic chirp.
  const duration=.53/rate,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter(),f2=a.createBiquadFilter();o.type='sawtooth';f.type='bandpass';f.Q.value=1.15;f2.type='lowpass';f2.frequency.value=2400;
