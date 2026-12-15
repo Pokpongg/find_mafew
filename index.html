@@ -245,9 +245,44 @@ function save(){
    console.warn('maFew save failed',e)
  }
 }
-let pendingSfx=null;
-function ensureAudio(){try{if(document.hidden||!sound)return null;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx||ctx.state==='closed'){ctx=new A();const current=ctx;current.onstatechange=()=>{if(ctx===current&&current.state==='running'&&pendingSfx&&!document.hidden){let p=pendingSfx;pendingSfx=null;if(performance.now()-p.time<900)playTone(p.type,current)}}}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}catch(e){return null}}
-function resetSfx(){pendingSfx=null;const old=ctx;ctx=null;if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}}
+// iOS may suspend or interrupt Web Audio when the page is backgrounded.
+// Recreate only on trusted input, not on visibilitychange/pageshow.
+let pendingSfx=null,sfxResumeAt=null;
+function flushSfx(a){
+ if(a!==ctx||a.state!=='running'||!sound||document.hidden)return;
+ sfxResumeAt=null;
+ const p=pendingSfx;pendingSfx=null;
+ if(p&&performance.now()-p.time<1200)playTone(p.type,a);
+}
+function resetSfx(keepPending=false){
+ if(!keepPending)pendingSfx=null;
+ sfxResumeAt=null;
+ const old=ctx;ctx=null;
+ if(old&&old.state!=='closed'){try{old.onstatechange=null;old.close().catch(()=>{})}catch(e){}}
+}
+function ensureAudio(fromGesture=false){
+ try{
+  if(document.hidden||!sound)return null;
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+  if(ctx&&ctx.state==='closed')resetSfx(true);
+  // A resume promise can stay pending indefinitely after an iOS interruption.
+  // Replace that context on a later gesture; keep the fresh effect queued.
+  if(fromGesture&&ctx&&ctx.state!=='running'&&sfxResumeAt!==null&&performance.now()-sfxResumeAt>350)resetSfx(true);
+  if(!ctx){
+   if(!fromGesture)return null;
+   ctx=new A();const current=ctx;
+   current.onstatechange=()=>{if(ctx===current&&current.state==='running')flushSfx(current)};
+  }
+  const a=ctx;
+  if(a.state==='running')flushSfx(a);
+  else if(fromGesture){
+   if(sfxResumeAt===null)sfxResumeAt=performance.now();
+   // Always retry from real user input, even if an earlier resume is unresolved.
+   try{Promise.resolve(a.resume()).then(()=>flushSfx(a),()=>{})}catch(e){}
+  }
+  return a;
+ }catch(e){return null}
+}
 function noteHz(m){return 440*Math.pow(2,(m-69)/12)}
 // Original 16-bar "maFew's Naptime" theme, with warm felt keys and soft bass.
 const melody=[
@@ -275,15 +310,21 @@ function getMusic(){if(musicPlayer)return musicPlayer;try{musicUrl=URL.createObj
 function updateAudioLabel(){const el=$('music');el.textContent=!music?tr('♫ Off','♫ ปิด'):audioReady&&foreground&&!document.hidden&&(!musicPlayer||musicPlayer.paused)?tr('♫ Resume','♫ เล่นต่อ'):tr('♫ On','♫ เปิด');el.setAttribute('aria-pressed',music)}
 function stopMusic(){playEpoch++;musicPending=null;if(musicPlayer)musicPlayer.pause();updateAudioLabel()}
 function startMusic(force=false){if(!music||!audioReady||!foreground||document.hidden)return;let p=getMusic();if(!p)return;if(!p.paused){updateAudioLabel();return}if(musicPending&&!force)return;let epoch=++playEpoch;try{let promise=p.play();musicPending=promise||null;Promise.resolve(promise).then(()=>{if(epoch!==playEpoch)return;musicPending=null;if(!music||!foreground||document.hidden)p.pause();updateAudioLabel()}).catch(()=>{if(epoch!==playEpoch)return;musicPending=null;updateAudioLabel()})}catch(e){musicPending=null;updateAudioLabel()}}
-function activateAudio(e){if(e?.target?.closest?.('#music'))return;if(!music&&!sound)return;audioReady=true;if(document.hidden)return;foreground=true;startMusic(true);if(sound){const a=ensureAudio();prepareMeow(a)}}
+function activateAudio(e){
+ if(!e?.isTrusted||document.hidden||(!music&&!sound))return;
+ audioReady=true;foreground=true;
+ if(!e.target?.closest?.('#music'))startMusic(true);
+ if(sound){const a=ensureAudio(true);prepareMeow(a)}
+}
 function leaveAudio(){foreground=false;stopMusic();resetSfx()}
-function returnAudio(){if(document.hidden)return;foreground=true;if(audioReady){startMusic();if(sound)ensureAudio()}}
+function returnAudio(){if(document.hidden)return;foreground=true;if(audioReady)startMusic()}
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')activateAudio(e)},{passive:true,capture:true});
 document.addEventListener('pointerup',activateAudio,{passive:true,capture:true});
 document.addEventListener('touchend',activateAudio,{passive:true,capture:true});
 document.addEventListener('click',activateAudio,{capture:true});
 document.addEventListener('keydown',activateAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveAudio();else returnAudio()});
-window.addEventListener('pagehide',leaveAudio);window.addEventListener('pageshow',returnAudio);window.addEventListener('focus',returnAudio);
+window.addEventListener('pagehide',leaveAudio);window.addEventListener('pageshow',returnAudio);window.addEventListener('focus',returnAudio);window.addEventListener('blur',()=>{if(ctx)resetSfx()});
 // Silas meowing, Dan Crosby (Dcrosby), CC BY-SA 3.0.
 // https://commons.wikimedia.org/wiki/File:Meow.ogg
 // https://creativecommons.org/licenses/by-sa/3.0/
@@ -307,7 +348,13 @@ function catMeow(t,a,voiceRate=null,volume=1){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055*volume,t+duration*.16);g.gain.exponentialRampToValueAtTime(.035*volume,t+duration*.70);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(f);f.connect(f2);f2.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.01);return duration
 }
 function playTone(type,a){if(!sound||document.hidden||a!==ctx||a.state!=='running')return;try{let t=a.currentTime;if(type==='cat'){catMeow(t,a);return}if(type==='catWin'){const chorus=[[0,.88,.62],[.19,1.22,.48],[.39,1.04,.53],[.65,1.34,.43],[.88,.97,.50]];let end=t;for(const [offset,rate,volume] of chorus){const start=t+offset;end=Math.max(end,start+catMeow(start,a,rate,volume))}t=end+.04;type='win'}const notes=type==='win'?[523,659,784,1047]:type==='bad'?[185,125]:[350];notes.forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;let q=t+i*.10;g.gain.setValueAtTime(.001,q);g.gain.exponentialRampToValueAtTime(type==='mark'?.027:.055,q+.015);g.gain.exponentialRampToValueAtTime(.001,q+.15);o.connect(g);g.connect(a.destination);o.start(q);o.stop(q+.16)})}catch(e){}}
-function tone(type){if(!sound||document.hidden)return;let a=ensureAudio();if(!a)return;if(a.state==='running'){pendingSfx=null;playTone(type,a)}else{pendingSfx={type,time:performance.now()}}}
+function tone(type){
+ if(!sound||document.hidden)return;
+ const now=performance.now();
+ // Keep a recent cat/finish sound ahead of a routine mark while audio unlocks.
+ if(!pendingSfx||now-pendingSfx.time>=1200||type!=='mark'||pendingSfx.type==='mark')pendingSfx={type,time:now};
+ ensureAudio();
+}
 function level(){return levels[index]}
 function isAnswer(i){let l=level();return l.s[Math.floor(i/l.n)]===i%l.n}
 
@@ -855,7 +902,7 @@ function start(i,resume=null){if(!Number.isInteger(i)||i<0||i>=levels.length)ret
 }
 $('modalClose').onclick=()=>{$('modal').hidden=true};
 $('music').onclick=()=>{if(music&&audioReady&&(!musicPlayer||musicPlayer.paused)){startMusic(true);return}music=!music;if(music){audioReady=true;startMusic(true)}else stopMusic();render();save()};
-$('sound').onclick=()=>{sound=!sound;if(sound)tone('mark');else resetSfx();render();save()};
+$('sound').onclick=e=>{sound=!sound;if(sound){audioReady=true;foreground=true;const a=ensureAudio(e.isTrusted);prepareMeow(a);tone('mark')}else resetSfx();render();save()};
 $('auto').onchange=e=>{auto=e.target.checked;lastTap=null;invalidateReview();render();save()};$('highContrast').onchange=e=>{highContrast=e.target.checked;lastTap=null;render();save()};$('regionNumbers').onchange=e=>{regionNumbers=e.target.checked;lastTap=null;render();save()};$('levelSelect').onclick=openModes;$('nextLevelBtn').onclick=()=>{if((!won&&!(failed&&playMode==='endless'))||worker)return;cancelWinTimer();$('modal').hidden=true;nextBoard()};$('restart').onclick=()=>{cancelWinTimer();if(sandbox){resetTrial();return}if(cats.size||marks.size||hints||lives!==maxLives||won||failed){show('Start over?','Your progress in this level will be reset.','Restart',()=>start(index))}else start(index)};
 $('undo').onclick=()=>{if(sandbox){if(trialHistory.length){lastTap=null;restoreTrial(trialHistory.pop());render()}return}if(!history.length||won||failed)return;lastTap=null;let h=history.pop();cats=new Set(h.cats);marks=new Set(h.marks);recentFocus=[];explicitRegion=null;invalidateReview();hinted=-1;msg('Last move undone.');render();save()};
 $('hint').onclick=()=>{if(sandbox||won||failed)return;const {n,b}=level(),key=hintStateKey()+'|'+explicitRegion;if(activeHint&&hintCache?.key===key)return;let tip;if(hintCache?.key===key)tip=hintCache.tip;else{const focus=focusForHint();tip=logicHint(n,b,cats,marks,auto,focus,true);if(tip.target<0&&!tip.review&&focus.length)tip=logicHint(n,b,cats,marks,auto,null,true);if(tip.target>=0){hints++;const related=[...new Set([...(tip.targets||[]),...(tip.context||[])])].slice(0,3);recentFocus=[...recentFocus,...related.filter(i=>!recentFocus.includes(i))].slice(0,6)}hintCache={key,tip};}lastTap=null;hinted=tip.target;hintKind=tip.kind;hintContext=new Set(tip.context);msg(tip.title+'.');activeHint=tip;hintPage=0;$('rulesPanel').hidden=false;$('hintPanel').hidden=false;$('msg').hidden=true;refreshHint();render();save()};
